@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wildfires in Dalmatia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk; an atlas that explains each finding in plain words before the statistics behind it.
+   IDEA: a thematic atlas sheet: an introductory plate of the study area, then plates of maps with legend boxes beside the tables.
+   PICTURE: the study-area map with every fire as a point on the Adriatic coast, then the live choropleth explorer.
+   COLOUR and TYPE: karst limestone ground, charcoal ink, ember sequence for fire; olive for vegetation, slate blue for people and rain, pale sea. Barlow Semi Condensed + Barlow.
+   LAYOUT: introduction; when and how big; which land burns; where (explorer, plates, clusters); what goes with more fires; model; do the seasons agree; summary; methods. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ed,#151412);--panel:light-dark(#ffffff,#1f1d1a);--ink:light-dark(#1d1c1a,#ece8e1);--mute:light-dark(#625e57,#a49e94);
+--line:light-dark(#d9d5cc,#3a3732);--ember:light-dark(#c2410c,#f97316);--zero:light-dark(#ebe8e1,#2a2824);--sea:light-dark(#dde8ee,#142029);--bgland:light-dark(#f3f1ec,#24221f);
+--olive:light-dark(#4d7c0f,#a3c65a);--slate:light-dark(#1e4f8a,#7fb0ea);--band:light-dark(#e8e4dc,#1b1a17);--sk:light-dark(#ecdfcc,#3a3128);--sd:light-dark(#dfe5d8,#2a3126)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(24px,2.8vw,34px);font-weight:700;margin-bottom:10px;max-width:34ch}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{max-width:70ch;margin:0 0 12px}
+a{color:var(--slate)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band.alt{background:var(--band)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;margin-top:12px}
+.kicker{font-size:15px;color:var(--mute);margin:0 0 6px}
+.nav{display:flex;gap:6px 18px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-size:15px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--ember)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:60px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;margin-top:20px}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h3{margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0}
+.kpi{background:var(--panel);padding:14px 16px}.kpi b{display:block;font:700 clamp(24px,2.8vw,32px)/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.kpi span{color:var(--mute);font-size:14px}
+.aside{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ember);padding:14px 16px;margin-top:16px}
+.aside h3{margin-top:0}
+.explorer{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.explorer{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border:1px solid var(--line);padding:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ember)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#map{min-height:min(62vh,560px)}#locmap{min-height:min(60vh,520px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:12px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.legend i.dot{width:11px;height:11px;border-radius:50%}.legend i.ln{height:3px;border:0;vertical-align:3px}
+.info{font-size:15px;min-height:150px}.info table{width:100%;border-collapse:collapse}.info td{padding:3px 0;border-bottom:1px solid var(--line)}.info td+td{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.plate{background:var(--panel);border:1px solid var(--line);padding:10px;cursor:pointer;text-align:left;border-radius:0;display:block;width:100%}
+.plate .fig{min-height:200px}.plate h3{font-size:16px;margin:6px 0 2px}.plate p{font-size:13px;color:var(--mute);margin:0}.plate:hover{border-color:var(--ember)}
+table.t{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
+.t th,.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.t th{font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink)}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tr.grp td{font-weight:600;background:var(--band);font-size:13px;color:var(--mute)}
+.t td.yes{font-weight:600;color:var(--ember)}.t td.lik{color:var(--ink)}.t td.may{color:var(--ink);font-style:italic}.t td.no{color:var(--mute)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.rows .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.rows .tr{height:10px;background:var(--zero);position:relative}.rows .tr span{position:absolute;left:0;top:0;bottom:0}
+.rows .v{text-align:right;font-variant-numeric:tabular-nums}
+.explain{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:10px 0 14px;font-size:15px}
+.explain.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 36px;padding:20px 22px;margin-top:22px;align-items:center}@media(max-width:760px){.explain.cols{grid-template-columns:minmax(0,1fr)}}.explain.cols p{max-width:none}
+.summary{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.summary li{background:var(--panel);border:1px solid var(--line);padding:14px 16px}
+.summary b{display:block;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:6px}
+dl.gl{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr);gap:6px 16px;margin:8px 0 0;font-size:15px}dl.gl dt{font-weight:600}dl.gl dd{margin:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);padding:5px 9px;font-size:13px;border-radius:3px;display:none;z-index:9}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.rows .r{grid-template-columns:7em minmax(0,1fr) 3em}dl.gl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){path.m{transition:fill .35s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav" aria-label="Sections"><a href="#intro">Introduction</a><a href="#when">When and how big</a><a href="#landcover">Which land burns</a><a href="#explore">Map explorer</a><a href="#clusters">Hot spots</a><a href="#corr">What goes with fires</a><a href="#models">Count model</a><a href="#seasons">Two seasons</a><a href="#summary">Summary</a><a href="#methods">Methods</a></nav>
+
+<header class="band" id="intro"><div class="wrap">
+<h1>Wildfires in Dalmatia: where they occur and what drives them</h1>
+<p class="lede">An atlas of the wildfires recorded in Šibenik-Knin and Split-Dalmatia counties in the 2011 and 2013 fire seasons, combining fire records with land cover, relief and census data for 72 municipalities. It brings together the data of two earlier studies of the area, Pavlek et al. (2016) and Jajtić et al. (2019), and draws on a history of landscape change and fire risk in the Dinaric karst (Tekić et al. 2024) to help explain what the maps show. Throughout the atlas the two seasons are treated together: fire counts and burned areas are summed, and densities are averages per year.</p>
+<div class="kpis" id="kpis"></div>
+<div class="intro">
+ <div>
+  <p class="lede2">Wildfires are among the most damaging hazards of the Mediterranean: each summer they threaten lives and homes, destroy forests, crops and livestock, strain firefighting services and tourism, and leave behind eroded soils and degraded landscapes, and longer, hotter dry seasons and overgrown abandoned land are making them harder to control.</p>
+  <h3>Study area</h3>
+  <p>Šibenik-Knin and Split-Dalmatia counties lie in Dalmatia, the most fire-prone region of Croatia. The 72 municipalities analysed here cover <span id="iarea"></span> km² in three distinct zones: the islands, a narrow coastal belt where most people live, and the karst hinterland of plateaus and poljes behind the Dinaric ranges. The islands and coast have a Mediterranean climate with dry, hot summers; most of the hinterland is moderately warm and humid.</p>
+  <p>Since 1961 the hinterland has lost much of its population while the coast has grown. Across the study area, population fell from <span id="ipop61"></span> in 1961 to <span id="ipop11"></span> in 2011 and <span id="ipop21"></span> in 2021. Across Dalmatia the agricultural population fell from 72% of all people in 1948 to 3% in 1991, and around Šibenik pastures that covered over 80% of the land in the 19th century shrank to about a quarter, giving way to maquis, scrub and pine (Tekić et al. 2024). Grassland covers <span id="igrass"></span>% of the area and deciduous forest <span id="idecid"></span>%; maquis and scrub, coniferous forest and agricultural land each cover about 8–13%.</p>
+  <h3>Data</h3>
+  <p><b>Fires.</b> Records of the State Administration for Protection and Rescue (DZUS) for fires larger than 0.5 ha, georeferenced by Jajtić et al. (2019) for 2011 and by Pavlek et al. (2016) for 2013. Each fire is mapped as a point with its burned area; points are added up by municipality and on a 10 km grid.</p>
+  <p><b>Interviews.</b> Semi-structured interviews with 13 fire-fighters and 7 farmers from the two counties (Jajtić et al. 2019), used here to interpret the patterns in the data.</p>
+  <p><b>Land cover</b> from the habitat map of the State Geodetic Administration (DGU). <b>Elevation</b> from a digital elevation model. <b>Population and agriculture</b> from the censuses of 1961, 2001, 2011 and 2021, with indicators following Pavlek et al. (2016) and Jajtić et al. (2019). <b>Weather</b> from the Split-Marjan station for both seasons.</p>
+  <h3>Approach</h3>
+  <p>The atlas starts with the simplest questions (when fires happen, how big they are and what land burns) and moves on to where they concentrate and which local conditions go with more fires. Two measures recur: fire density, the number of fires per 100 km² per year, and the burned area index (BAI), the hectares burned per 100 km² per year. Short explanations of each statistic are in the glossary at the end.</p>
+  <div class="aside">
+   <h3>The Milna fire</h3>
+   <p style="margin:0">On 14 July 2011 a fire broke out in Blaca cove on Brač. Driven by strong wind through pine forest and maquis, it burned for four days and covered about 5,600 ha, one of the largest open-space fires in Croatia in three decades. It appears in the maps in our analysis, but is excluded otherwise.</p>
+   <p style="margin:8px 0 0;font-size:14px"><a href="https://earth.esa.int/eogateway/gallery/forest-fire-in-croatia-2011">See the fire from space: Envisat satellite image, 15 July 2011 (ESA)</a></p>
+  </div>
+ </div>
+ <div class="sheet">
+  <div class="fig" id="locmap"><svg role="img" aria-label="Study area map with all fire locations"></svg></div>
+  <div class="legend" id="locleg"></div>
+  <p class="note" style="margin-top:6px">Municipalities shaded by county; each circle is one fire, sized by burned area (518 of the 519 fires have a mapped location). The largest circle, on western Brač, is the Milna fire.</p>
+ </div>
+</div>
+</div></header>
+
+<section class="band alt" id="when"><div class="wrap">
+<p class="kicker">When fires burn and how big they are</p>
+<h2>Most fires are small; they peak in the hot, dry summer, with a second season in late winter and spring</h2>
+<div class="two">
+<div><h3>Fire size</h3><div class="fig" id="size" style="min-height:280px"><svg role="img" aria-label="Fire size histogram"></svg></div><p class="note" id="sizenote"></p>
+<div class="explain" id="wxbox" style="margin-top:24px"></div></div>
+<div><h3>Fires and weather by week of the year</h3><div class="fig" id="week" style="min-height:520px"><svg role="img" aria-label="Weekly fires and weather in 2011 and 2013"></svg></div>
+<div class="legend"><span><i style="background:var(--ember)"></i>Fires per week</span><span><i class="ln" style="background:var(--ink)"></i>Mean temperature, Split</span><span><i style="background:var(--slate);opacity:.45"></i>Rain, Split (hanging from the top)</span></div>
+<p class="note" id="weeknote"></p></div>
+</div>
+</div></section>
+
+<section class="band" id="landcover"><div class="wrap">
+<p class="kicker">Which land burns</p>
+<h2>Half of all fires start in grassland; coniferous forest has the largest fires</h2>
+<p>Each fire is matched to the land cover at its location on the habitat map (Milna fire excluded). The last column puts fires in proportion to how much of each land cover there is.</p>
+<div class="scroll"><table class="t" id="t3"></table></div>
+<p class="note" id="t3note"></p>
+</div></section>
+
+<section class="band alt" id="explore"><div class="wrap">
+<p class="kicker">Where fires occur</p>
+<h2>Map explorer</h2>
+<p>Choose any indicator to map it. Hover or tap a municipality to see its values; the panel beside the map shows whether municipalities with more of the chosen indicator also have more fires.</p>
+<div class="explorer">
+ <div class="sheet">
+  <div class="controls">
+   <select id="var" aria-label="Map variable"></select>
+   <label class="chk"><input type="checkbox" id="pts"> Fire points</label>
+  </div>
+  <div class="fig" id="map"><svg role="img" aria-label="Choropleth map of municipalities"></svg></div>
+  <div class="legend" id="leg"></div>
+  <p class="note" id="mapnote" style="margin:6px 0 0"></p>
+ </div>
+ <div>
+  <div class="sheet info" id="info"><h3>Hover or tap a municipality</h3><p class="note">Fire density and BAI are averages per year; fire counts are summed over the two seasons.</p></div>
+  <div class="sheet" style="margin-top:14px">
+   <div class="controls" style="margin-bottom:4px"><span class="note">Compared with</span>
+    <button id="yFD" aria-pressed="false">Fire density</button><button id="yBAI" aria-pressed="true">Burned area (BAI)</button></div>
+   <div class="fig" id="sc" style="min-height:250px"><svg role="img" aria-label="Scatter plot against outcome"></svg></div>
+   <p id="interp" style="font-size:15px;margin:6px 0 4px"></p>
+   <p class="note" id="tau"></p>
+   <div class="fig" id="hist" style="min-height:110px"><svg role="img" aria-label="Histogram of the variable"></svg></div>
+  </div>
+ </div>
+</div>
+<h3 style="margin-top:30px">Map plates</h3>
+<p>Each plate opens in the explorer above. Percentage maps share one scale so they can be compared directly; the explorer legend gives the number of municipalities in each class.</p>
+<div class="plates" id="plategrid"></div>
+</div></section>
+
+<section class="band" id="clusters"><div class="wrap">
+<p class="kicker">Hot spots</p>
+<h2>Fires cluster in the Šibenik hinterland, and the core of the cluster recurs in both seasons</h2>
+<div class="two">
+ <div>
+  <p>A hot spot is a place with many fires surrounded by neighbours that also have many fires; a cold spot is the reverse. First we ask whether fires cluster at all, then where.</p>
+  <div class="scroll"><table class="t" id="tmoran"></table></div>
+  <p class="note">Moran's I: 0 means fires are scattered with no pattern; the higher above 0, the more neighbouring areas resemble each other.</p>
+  <p id="lisatext" style="margin-top:14px"></p>
+  <h3 style="margin-top:18px">What sets the hot spot apart</h3>
+  <div class="scroll"><table class="t" id="tprof"></table></div>
+  <p class="note" id="proftext"></p>
+ </div>
+ <div>
+  <h3>Hot and cold spots</h3>
+  <div class="controls"><button class="cb" data-g="mFD" aria-pressed="true">Municipalities</button><button class="cb" data-g="mC" aria-pressed="false">Both seasons or one</button><button class="cb" data-g="gD" aria-pressed="false">10 km grid</button><button class="cb" data-g="gL" aria-pressed="false">Grid hot spots</button><button class="cb" data-g="gC" aria-pressed="false">Grid: both seasons or one</button></div>
+  <div class="fig" id="grid" style="min-height:440px"><svg role="img" aria-label="Map of hot and cold spots"></svg></div>
+  <div class="legend" id="gleg"></div>
+  <p class="note" id="gridtext"></p>
+ </div>
+</div>
+</div></section>
+
+<section class="band alt" id="corr"><div class="wrap">
+<p class="kicker">What goes with more fires</p>
+<h2>More grassland, mixed forest and mid-elevation land go with more fires; population measures do not</h2>
+<p>For each local condition the table asks: do municipalities with more of it tend to have more fires? The number (Kendall's τ) runs from −1 to +1: positive means more of the condition goes with more fires, negative with fewer, and 0 means no link. Links of 0.2–0.3 are typical for real landscapes. "Holds up?" grades how reliable each link is; the categories are explained below the table.</p>
+<div class="scroll"><table class="t" id="tk"></table></div>
+<p class="note">Burned area excludes Milna. The 2011 and 2013 columns repeat the fire-density test for each season.</p>
+</div></section>
+
+<section class="band" id="models"><div class="wrap">
+<p class="kicker">Putting the conditions together</p>
+<h2>Grassland, maquis and population growth raise fire rates, in both seasons</h2>
+<div class="two">
+ <div>
+  <p>The table above looks at one condition at a time. The count model weighs them all together and predicts how many fires each municipality should have, allowing for its size. Each point shows how the fire rate changes when that condition rises by a typical amount (one standard deviation) while the others stay fixed: 1 means no change, 1.5 means 50% more fires. The line around each point shows the range of plausible values; if it crosses 1, the effect is uncertain.</p>
+  <div class="controls"><button class="mb" data-m="pool" aria-pressed="true">Both seasons</button><button class="mb" data-m="year" aria-pressed="false">Each season</button></div>
+  <div class="fig" id="irr" style="min-height:400px"><svg role="img" aria-label="Chart of how each condition changes the fire rate"></svg></div>
+  <div class="legend" id="irrleg"></div>
+  <p class="note" id="nbnote"></p>
+ </div>
+ <div>
+  <h3>More or fewer fires than expected</h3>
+  <div class="explain" id="residtext"></div>
+ </div>
+</div>
+<div class="explain cols" id="r2text"></div>
+</div></section>
+
+<section class="band alt" id="seasons"><div class="wrap">
+<p class="kicker">A check on combining the seasons</p>
+<h2>The two seasons point to the same places and the same land cover</h2>
+<div class="two">
+ <div>
+  <p id="yrtext"></p>
+  <div class="scroll"><table class="t" id="tcounty"></table></div>
+  <h3 style="margin-top:22px">Municipalities with the most fires</h3>
+  <div class="scroll"><table class="t" id="ttop"></table></div>
+ </div>
+ <div>
+  <h3>Share of fires by land cover at the fire location</h3>
+  <div class="rows" id="lcshare"></div>
+  <div class="legend"><span><i style="background:var(--ember)"></i>2011</span><span><i style="background:var(--slate)"></i>2013</span></div>
+  <p class="note" id="chitext" style="margin-top:8px"></p>
+ </div>
+</div>
+</div></section>
+
+<section class="band" id="summary"><div class="wrap">
+<h2>Summary</h2>
+<ol class="summary" id="sumlist"></ol>
+</div></section>
+
+<section class="band alt" id="methods"><div class="wrap">
+<h2>Methods, data notes and glossary</h2>
+<div class="two">
+<div>
+<p><b>Units and measures.</b> 72 municipalities, the smallest units with census data; Split, Solin and Podstrana are not part of the study area. Areas are computed from the boundary polygons. Fire density = fires / area × 100 per year; BAI = hectares burned / area × 100 per year; both are averages of the 2011 and 2013 seasons. One 2011 fire (32 ha, Zmijavci) has no point location: it is counted for its municipality and in the fire-size chart (519 fires), but not on the maps of points, in the grid or in the land cover of fires (518). The grid also leaves out 10 fires that fall in coastal cells with less than 10 km² of land (508). The 2013 weekly series comes from the fire register in the project workbook and counts all registered fires, including some under 0.5 ha (285).</p>
+<p><b>Combining the seasons.</b> Any single fire season can be unusual: a dry spring, a heat wave or one exceptional fire can dominate it. Combining two seasons doubles the number of fires behind each municipal value and keeps the results from resting on events that happen in one year but not the other. The cost is that differences between the seasons are averaged away, so the weekly chart, the hot-spot persistence maps, the season columns in the correlation table and the season-by-season model show them separately. These checks find the same drivers in both seasons.</p>
+<p><b>The Milna fire.</b> Fire records assign the whole burned area to the municipality where a fire is registered. The Milna fire spread over Nerežišća, Milna and Sutivan, but all 5,604 ha count towards Milna, a municipality of 36 km², and it is 29% of all burned area in both seasons. It is therefore shown on the maps but left out of all burned-area statistics and models.</p>
+<p><b>Land cover.</b> Municipal shares and the land cover of each fire both come from the DGU habitat map, with habitat (NKS) codes grouped as: grassland C, maquis and scrub D, coniferous forest E.7.4, E.8.1, E.8.2 and E.9.2, deciduous forest E.3–E.4 and E.9.3, agricultural land I (except I.8). Mixed forest is not a separate class in the habitat layer; its municipal shares come from the original land-cover dataset.</p>
+<p><b>Population.</b> Censuses of 1961, 2001, 2011 and 2021 (Croatian Bureau of Statistics). Population change is the 2011 population as a percentage change on 1961; agricultural population shares refer to total population; Vrgorac has no 1961 value for active agricultural population.</p>
+<p><b>Weather.</b> Weekly mean temperature and rainfall at Split-Marjan. 2013 comes from the project workbook, whose values match the station record for 2013 (975 mm of rain over the year); 2011 was compiled from the station's daily record (579 mm). Long-term monthly averages at Split-Marjan are about 67 mm for February, 63 mm for March and 63 mm for April. Daily record: <a href="https://en.tutiempo.net/climate/2011/ws-144450.html">Tutiempo, Split-Marjan</a>.</p>
+</div>
+<div>
+<p><b>Spatial statistics.</b> Neighbours are municipalities (or grid cells) that share a border; islands are linked to their nearest neighbour. Hot and cold spots are significant at p &lt; 0.05 using 9,999 random reshuffles. The 10 km grid keeps cells with at least 10 km² of land.</p>
+<p><b>Count model.</b> Negative binomial regression of the number of fires, with municipal area as an exposure term and conditions standardised. The two-season model pools 144 municipality-seasons with a 2013 term and allows for repeated measures of the same municipality.</p>
+<dl class="gl">
+ <dt>Kendall's τ</dt><dd>How consistently two measures rise and fall together across municipalities: +1 always together, −1 always opposite, 0 no link. It works on ranks, so a few extreme values cannot dominate it.</dd>
+ <dt>p and "holds up"</dt><dd>p is the chance of seeing a link this strong if there were none; below 0.05 is the usual threshold. When 21 conditions are tested at once, some will pass by chance, so "holds up" applies a stricter version of the test (Benjamini–Hochberg).</dd>
+ <dt>Moran's I</dt><dd>Whether neighbouring areas have similar values. Positive and significant means fires cluster in space.</dd>
+ <dt>Hot and cold spots</dt><dd>Local Moran's I. A hot spot (high-high) has many fires and so do its neighbours; a cold spot (low-low) is the reverse; high-low and low-high are areas unlike their neighbours.</dd>
+ <dt>Change in fire rate</dt><dd>Also called the incidence-rate ratio: the factor by which the expected number of fires changes when one condition rises by one standard deviation, with the others held fixed.</dd>
+ <dt>Standard deviation</dt><dd>A typical spread of a measure across municipalities; using it puts conditions measured in different units on the same footing.</dd>
+ <dt>Residual</dt><dd>The gap between the fires a municipality actually had and the number the model expects, scaled so that values beyond ±2 stand out.</dd>
+ <dt>AIC</dt><dd>A score for comparing models that rewards a good fit and penalises extra conditions. Lower is better; a drop of more than about 2 means a real improvement.</dd>
+</dl>
+</div>
+</div>
+<h3 style="margin-top:24px">References</h3>
+<p class="note" style="font-size:14px;max-width:none">Jajtić, K., Galijan, V., Žafran, I. and Cvitanović, M. (2019): Analysing wildfire occurrence through a mixed-method approach: a case study from the Croatian Mediterranean. Erdkunde 73 (4), 323–341. <a href="https://doi.org/10.3112/erdkunde.2019.04.05">doi:10.3112/erdkunde.2019.04.05</a><br>
+Pavlek, K., Bišćević, F., Furčić, P., Grđan, A., Gugić, V., Malešić, N., Moharić, P., Vragović, V., Fuerst-Bjeliš, B. and Cvitanović, M. (2016): Spatial patterns and drivers of fire occurrence in a Mediterranean environment: a case study of southern Croatia. Geografisk Tidsskrift – Danish Journal of Geography 117 (1), 22–35. <a href="https://doi.org/10.1080/00167223.2016.1266272">doi:10.1080/00167223.2016.1266272</a><br>
+Tekić, I., Fuerst-Bjeliš, B., Durbešić, A., Radeljak Kaufmann, P. et al. (2024): Landscape change and fire risk in the Croatian Dinaric Karst: looking back and moving forward. In: Environmental Histories of the Dinaric Karst. Environmental History 17. Springer, Cham, 109–139. <a href="https://doi.org/10.1007/978-3-031-56089-7_5">doi:10.1007/978-3-031-56089-7_5</a></p>
+</div></section>
+<div id="tip" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,d=1)=>{if(v==null||isNaN(v))return'–';let x=+v;if(Math.abs(x)<0.5*10**-d)x=0;return x.toLocaleString('en-GB',{maximumFractionDigits:d,minimumFractionDigits:d})};
+const fp=p=>p<0.001?'<.001':(+p).toFixed(3).replace(/^0/,'');
+const pp=p=>p<0.001?'p < .001':'p = '+fp(p);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const VARS=[
+ ['Fire','FD','Fire density','fires / 100 km² / yr','fire',2],['Fire','BAI','Burned area index','ha / 100 km² / yr','fire',0],['Fire','fires','Number of fires','fires','fire',0],
+ ['Fire','lisa_FD','Hot and cold spots','','lisa'],['Fire','lisa_BAI','Hot and cold spots of burned area','','lisa'],['Fire','lisa_cons','Hot spots in both seasons or one','','cons'],['Fire','nb_resid','More or fewer fires than expected','residual','div',2],
+ ['Land cover','lc_grass','Grassland','% of area','veg',1],['Land cover','lc_maquis','Maquis and scrub','% of area','veg',1],['Land cover','lc_conif','Coniferous forest','% of area','veg',1],['Land cover','lc_decid','Deciduous forest','% of area','veg',1],['Land cover','lc_mixed','Mixed forest','% of area','veg',2],['Land cover','lc_agri','Agricultural land','% of area','veg',1],
+ ['Elevation','el_lt200','Below 200 m','% of area','elev',1],['Elevation','el_200_500','200–500 m','% of area','elev',1],['Elevation','el_500_1000','500–1000 m','% of area','elev',1],['Elevation','el_gt1000','Above 1000 m','% of area','elev',1],
+ ['People','pop_chg_pct','Population change 1961–2011','%','div',1],['People','dens11','Population density 2011','people / km²','pop',0],['People','ageing11','Ageing index 2011','','pop',0],['People','agri61_pct','Agricultural population 1961','% of population','pop',1],['People','agri01_pct','Agricultural population 2001','% of population','pop',1],['People','actagri01_pct','Active agric. population 2001','% of population','pop',1],['People','unused_pct','Unused land','%','pop',1],['People','tourist','Tourist nights index','','pop',0]];
+const META=Object.fromEntries(VARS.map(v=>[v[1],{key:v[1],label:v[2],unit:v[3],kind:v[4],dp:v[5]??1}]));
+const PLATES=[['FD','Fire density','Fires per 100 km² per year'],['BAI','Burned area index','Hectares per 100 km² per year'],['lisa_FD','Hot and cold spots','Municipalities'],['lisa_cons','Hot spots: both seasons or one','Persistence'],['lc_grass','Grassland','39% of the area'],['lc_maquis','Maquis and scrub','Coast and islands'],['lc_conif','Coniferous forest','Pine on the islands'],['lc_mixed','Mixed forest','0.8% of the area'],['el_200_500','Elevation 200–500 m','Karst plateaus'],['pop_chg_pct','Population change 1961–2011','Coast grew, hinterland emptied'],['agri01_pct','Agricultural population 2001','Share of population'],['nb_resid','More or fewer fires than expected','Red: more than the model predicts']];
+const LISA={'High-High':'#b91c1c','Low-Low':'#2563eb','High-Low':'#fca5a5','Low-High':'#93c5fd','Not significant':null};
+const LL={'High-High':'Hot spot','Low-Low':'Cold spot','High-Low':'High among low','Low-High':'Low among high','Not significant':'No pattern'};
+const CONS={'High-High both seasons':'#7f1d1d','High-High one season':'#f87171','Low-Low both seasons':'#1e3a8a','Low-Low one season':'#93c5fd','Mixed':'#a78bfa','Not significant':null};
+const CL={'High-High both seasons':'Hot spot in both seasons','High-High one season':'Hot spot in one season','Low-Low both seasons':'Cold spot in both seasons','Low-Low one season':'Cold spot in one season','Mixed':'Hot in one, cold in the other','Not significant':'No pattern'};
+let D,R,FC,BG,BRK,PTS,GRID,state={v:'FD',y:'BAI',pin:null,pts:false,g:'mFD',m:'pool'};
+const tip=document.getElementById('tip');
+const proj=(W,H,pad=4)=>d3.geoTransverseMercator().rotate([-16.5,0]).fitExtent([[pad,pad],[W-pad,H-pad]],FC);
+const base=(path,W,H)=>`<rect width="${W}" height="${H}" fill="${css('--sea')}"/>`+BG.map(g=>`<path d="${path(g)}" fill="${css('--bgland')}" stroke="${css('--mute')}" stroke-opacity=".35" stroke-width=".5"/>`).join('');
+function scheme(m){return {fire:d3.interpolateYlOrRd,veg:d3.interpolateYlGn,elev:d3.interpolateYlOrBr,pop:d3.interpolateBlues}[m.kind]}
+function classer(m){
+ const rows=D.filter(r=>!(m.key==='BAI'&&r.milna));
+ if(m.kind==='lisa'||m.kind==='cons'){const P=m.kind==='lisa'?LISA:CONS,N=m.kind==='lisa'?LL:CL;const cnt=d3.rollup(D,g=>g.length,r=>r[m.key]);return {col:r=>P[r[m.key]]||css('--zero'),name:v=>N[v]||v,leg:Object.entries(P).map(([k,c])=>[c||css('--zero'),N[k],cnt.get(k)||0])};}
+ const b=BRK[m.key],br=b.br,fmt=x=>f(x,Math.abs(x)<10&&x%1?1:0);
+ if(b.t==='div'){const cols=['#2166ac','#67a9cf','#d1e5f0','#fddbc7','#ef8a62','#b2182b','#67001f'].slice(0,br.length+1);const sc=d3.scaleThreshold().domain(br).range(cols);
+  const labs=cols.map((c,i)=>i==0?'< '+fmt(br[0]):i==cols.length-1?'> '+fmt(br[i-1]):fmt(br[i-1])+' to '+fmt(br[i]));
+  return {col:r=>r[m.key]==null?css('--zero'):sc(r[m.key]),leg:cols.map((c,i)=>[c,labs[i],rows.filter(r=>r[m.key]!=null&&sc(r[m.key])===c).length])};}
+ const k=br.length+1,cols=d3.range(k).map(i=>scheme(m)(.12+.83*i/(k-1))),sc=d3.scaleThreshold().domain(br).range(cols),zc=b.t!=='plain';
+ const cls=r=>{const v=r[m.key];if(v==null)return null;if(zc&&(b.t==='pct'?v<0.005:v===0))return 'z';return sc(v)};
+ const leg=[];if(zc)leg.push([css('--zero'),'None',D.filter(r=>cls(r)==='z').length]);
+ cols.forEach((c,i)=>leg.push([c,i==0?(zc?'> 0 – ':'< ')+fmt(br[0]):i==k-1?'> '+fmt(br[k-2]):fmt(br[i-1])+' – '+fmt(br[i]),D.filter(r=>cls(r)===c).length]));
+ return {col:r=>{const c=cls(r);return c==null||c==='z'?css('--zero'):c},leg};}
+const fmtv=(m,v)=>m.kind==='lisa'?(LL[v]||'–'):m.kind==='cons'?(CL[v]||'–'):f(v,m.dp)+(m.unit&&m.kind!=='div'?' '+m.unit:'');
+function drawMap(el,key,small){
+ const svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+ const m=META[key],C=classer(m),pr=proj(W,H),path=d3.geoPath(pr);
+ let s=base(path,W,H)+FC.features.map((ft,i)=>`<path class="m" data-i="${i}" d="${path(ft)}" fill="${C.col(D[i])}" stroke="${css('--panel')}" stroke-width="${small?0.4:0.8}"${!small&&state.pin===i?' style="stroke:'+css('--ink')+';stroke-width:2.5"':''}></path>`).join('');
+ if(!small&&state.pts){const rs=d3.scaleSqrt().domain([0,5600]).range([1.4,22]);s+=PTS.map(p=>{const[x,y]=pr([p[0],p[1]]);return `<circle cx="${x}" cy="${y}" r="${rs(p[2])}" fill="${css('--ink')}" fill-opacity=".35" stroke="${css('--panel')}" stroke-width=".6" pointer-events="none"/>`}).join('')}
+ svg.innerHTML=s;
+ if(!small){
+  document.getElementById('leg').innerHTML=C.leg.map(([c,t,n])=>`<span><i style="background:${c}"></i>${esc(t)} <span style="opacity:.7">(${n})</span></span>`).join('')+(m.unit&&m.kind!=='div'?`<span>${esc(m.unit)}</span>`:'');
+  document.getElementById('mapnote').textContent=m.key==='BAI'||m.key==='fires'?'Milna is shown with its recorded value but left out of the class breaks and all statistics.':m.key==='nb_resid'?'Red municipalities had more fires than the count model expects from their land cover, elevation and population; blue had fewer.':m.kind==='cons'?'Hot and cold spots found separately in 2011 and 2013: dark colours appear in both seasons, light colours in one only.':'';
+  svg.querySelectorAll('path.m').forEach(p=>{const i=+p.dataset.i;
+   p.addEventListener('mousemove',e=>{tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.textContent=D[i].name+': '+fmtv(m,D[i][m.key]);if(state.pin==null)info(i)});
+   p.addEventListener('mouseleave',()=>{tip.style.display='none'});
+   p.addEventListener('click',()=>{state.pin=state.pin===i?null:i;info(i);drawAll()});});}}
+function info(i){const r=D[i],m=META[state.v];
+ const rows=[['County',r.county],['Area',f(r.area,1)+' km²'],['Population 2021',f(r.pop21,0)],['Fires',f(r.fires,0)],['Burned area',f(r.burned_ha,0)+' ha'],['Fire density',f(r.FD,2)],['BAI',f(r.BAI,0)],['Grassland',f(r.lc_grass,1)+'%'],['Maquis and scrub',f(r.lc_maquis,1)+'%'],['Population change 1961–2011',f(r.pop_chg_pct,1)+'%'],['Hot or cold spot',LL[r.lisa_FD]]];
+ if(!['FD','BAI','fires','lisa_FD','lc_grass','lc_maquis','pop_chg_pct'].includes(m.key))rows.splice(5,0,[m.label,fmtv(m,r[m.key])]);
+ document.getElementById('info').innerHTML=`<h3>${esc(r.name)}</h3><table>${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`+(r.milna?'<p class="note" style="margin-top:8px">Burned area is dominated by the July 2011 fire, which also spread into Nerežišća and Sutivan.</p>':'');}
+function tauB(x,y){const n=x.length;let s=0,tx=0,ty=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=Math.sign(x[i]-x[j]),b=Math.sign(y[i]-y[j]);if(!a)tx++;if(!b)ty++;s+=a*b}
+ const n0=n*(n-1)/2,tau=s/Math.sqrt((n0-tx)*(n0-ty));const tie=v=>{const c=d3.rollup(v,g=>g.length,d=>d);let a=0,b=0,cc=0;for(const t of c.values()){a+=t*(t-1)*(2*t+5);b+=t*(t-1);cc+=t*(t-1)*(t-2)}return[a,b,cc]};
+ const[vt,t1,t2]=tie(x),[vu,u1,u2]=tie(y);const v=(n*(n-1)*(2*n+5)-vt-vu)/18+t1*u1/(2*n*(n-1))+t2*u2/(9*n*(n-1)*(n-2));const z=Math.abs(s)/Math.sqrt(v);
+ const erf=t=>{const p=1/(1+.3275911*t);return 1-(((((1.061405429*p-1.453152027)*p)+1.421413741)*p-.284496736)*p+.254829592)*p*Math.exp(-t*t)};return[tau,1-erf(z/Math.SQRT2)];}
+const PH={FD:'more fires per km²',BAI:'more burned area',fires:'more fires',nb_resid:'more fires than the model expects',lc_grass:'more grassland',lc_maquis:'more maquis and scrub',lc_conif:'more coniferous forest',lc_decid:'more deciduous forest',lc_mixed:'more mixed forest',lc_agri:'more agricultural land',el_lt200:'more land below 200 m',el_200_500:'more land between 200 and 500 m',el_500_1000:'more land between 500 and 1000 m',el_gt1000:'more land above 1000 m',pop_chg_pct:'more population growth since 1961',dens11:'a denser population',ageing11:'an older population',agri61_pct:'a larger agricultural population in 1961',agri01_pct:'a larger agricultural population in 2001',actagri01_pct:'more people working in agriculture in 2001',unused_pct:'more unused land',tourist:'more tourist nights'};
+function interp(k,ylog,t,p){const out=ylog?'burned area':'fires per km²';
+ if((k==='FD'&&!ylog)||(k==='BAI'&&ylog))return 'This compares the measure with itself; choose another indicator to see how it relates to fire.';
+ const x=PH[k]||'a higher value';
+ if(p>=0.10)return `No clear trend: municipalities with ${x} have about as much ${out} as the others.`;
+ if(p>=0.05)return `A slight hint that municipalities with ${x} have ${t>0?'more':'less'} ${out}, but the trend is too weak to rely on.`;
+ const a=Math.abs(t),str=a<0.2?'weak':a<0.3?'moderate':'fairly strong';
+ const cav=a<0.2?'there are many exceptions, but it is unlikely to be chance':a<0.3?'there are clear exceptions, but it is unlikely to be chance':'most municipalities follow it';
+ return `Municipalities with ${x} tend to have ${t>0?'more':'less'} ${out}. The trend is ${str}: ${cav}.`;}
+function drawScatter(){const el=document.getElementById('sc'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight,m=META[state.v];if(!W)return;const tauEl=document.getElementById('tau');document.getElementById('interp').textContent='';
+ if(m.kind==='lisa'||m.kind==='cons'){svg.innerHTML=`<text x="12" y="30" fill="${css('--mute')}" font-size="14">Pick a numeric indicator to see this chart.</text>`;tauEl.textContent='';document.getElementById('hist').querySelector('svg').innerHTML='';return}
+ const ylog=state.y==='BAI';const rows=D.filter(r=>r[m.key]!=null&&!(r.milna&&(ylog||m.key==='BAI')));
+ const gx=r=>r[m.key],gy=r=>ylog?Math.log10(1+r.BAI):r.FD;const L=44,B=34,T=8,Rr=10;
+ const x=d3.scaleLinear().domain(d3.extent(rows,gx)).nice().range([L,W-Rr]),y=d3.scaleLinear().domain([0,d3.max(rows,gy)]).nice().range([H-B,T]);const pin=state.pin!=null?D[state.pin]:null;
+ svg.innerHTML=y.ticks(4).map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${ylog?f(10**t-1,0):f(t,0)}</text>`).join('')+
+  x.ticks(W<380?3:5).map(t=>`<text x="${x(t)}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${f(t,Math.abs(t)<10&&t%1?1:0)}</text>`).join('')+
+  `<text x="${W-Rr}" y="${H-4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${esc(m.label)}</text><text x="${L}" y="${T+10}" font-size="12" fill="${css('--mute')}" dx="4">${ylog?'Burned ha / 100 km² / yr (log scale)':'Fires / 100 km² / yr'}</text>`+
+  rows.map(r=>`<circle cx="${x(gx(r))}" cy="${y(gy(r))}" r="${pin===r?6:4}" fill="${r.county==='Šibenik-Knin'?css('--ember'):css('--slate')}" fill-opacity=".75" stroke="${pin===r?css('--ink'):'none'}" stroke-width="2"><title>${esc(r.name)}</title></circle>`).join('');
+ const[t,p]=tauB(rows.map(gx),rows.map(r=>ylog?r.BAI:r.FD));
+ tauEl.innerHTML=`Kendall's τ = ${t.toFixed(2)}, ${pp(p)}, ${rows.length} municipalities. Orange: Šibenik-Knin; blue: Split-Dalmatia.`;
+ document.getElementById('interp').textContent=interp(m.key,ylog,t,p);
+ const he=document.getElementById('hist'),hs=he.querySelector('svg'),HW=he.clientWidth,HH=he.clientHeight;const hx=d3.scaleLinear().domain(x.domain()).range([L,HW-Rr]);
+ const bins=d3.bin().domain(hx.domain()).thresholds(hx.ticks(16))(rows.map(gx));const hy=d3.scaleLinear().domain([0,d3.max(bins,b=>b.length)]).range([HH-18,4]);
+ hs.innerHTML=bins.map(b=>`<rect x="${hx(b.x0)+1}" y="${hy(b.length)}" width="${Math.max(0,hx(b.x1)-hx(b.x0)-2)}" height="${HH-18-hy(b.length)}" fill="${css('--mute')}" fill-opacity=".5"/>`).join('')+`<text x="${L}" y="${HH-3}" font-size="12" fill="${css('--mute')}">How municipalities are spread across this indicator</text>`;}
+function locMap(){const el=document.getElementById('locmap'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const pr=proj(W,H,12),path=d3.geoPath(pr),rs=d3.scaleSqrt().domain([0,5600]).range([1.6,W<500?20:30]);
+ const lab=['Knin','Šibenik','Drniš','Sinj','Omiš','Makarska','Vrgorac','Hvar','Vis','Kistanje','Trogir'];
+ let s=base(path,W,H)+FC.features.map((ft,i)=>`<path d="${path(ft)}" fill="${D[i].county==='Šibenik-Knin'?css('--sk'):css('--sd')}" stroke="${css('--mute')}" stroke-opacity=".5" stroke-width=".6"/>`).join('');
+ s+=[...PTS].sort((a,b)=>b[2]-a[2]).map(p=>{const[x,y]=pr([p[0],p[1]]);return `<circle cx="${x}" cy="${y}" r="${rs(p[2])}" fill="${css('--ember')}" fill-opacity=".55" stroke="${css('--ember')}" stroke-width=".8"><title>${f(p[2],1)} ha</title></circle>`}).join('');
+ if(W>420)s+=FC.features.map((ft,i)=>{if(!lab.includes(D[i].name))return'';const[x,y]=path.centroid(ft);return `<text x="${x}" y="${y}" font-size="12" font-weight="600" text-anchor="middle" fill="${css('--ink')}" stroke="${css('--panel')}" stroke-width="3" paint-order="stroke">${esc(D[i].name)}</text>`}).join('');
+ s+=`<text x="${W*0.18}" y="${H*0.82}" font-size="14" font-style="italic" fill="${css('--mute')}">Adriatic Sea</text><text x="${W*0.8}" y="${H*0.14}" font-size="12" text-anchor="middle" fill="${css('--mute')}">Bosnia and Herzegovina</text>`;
+ const km=pr([16.5,43.0]),km2=pr([16.5+50/(111.32*Math.cos(43*Math.PI/180)),43.0]);const bx=12,by=H-16,len=km2[0]-km[0];
+ s+=`<line x1="${bx}" x2="${bx+len}" y1="${by}" y2="${by}" stroke="${css('--ink')}" stroke-width="2"/><text x="${bx}" y="${by-6}" font-size="12" fill="${css('--ink')}">50 km</text>`;
+ const lx=W-(W<500?60:80),b0=H-14;[[5000,'5,000 ha'],[500,'500'],[50,'50']].forEach(([v,t])=>{const r=rs(v);s+=`<circle cx="${lx}" cy="${b0-r}" r="${r}" fill="none" stroke="${css('--ink')}" stroke-opacity=".6"/><text x="${lx}" y="${b0-2*r-3}" font-size="11" text-anchor="middle" fill="${css('--ink')}">${t}</text>`});
+ svg.innerHTML=s;
+ document.getElementById('locleg').innerHTML=`<span><i style="background:${css('--sk')}"></i>Šibenik-Knin</span><span><i style="background:${css('--sd')}"></i>Split-Dalmatia</span><span><i class="dot" style="background:${css('--ember')}"></i>Fire, sized by burned area</span>`;}
+function clusterMap(){const el=document.getElementById('grid'),svg=el.querySelector('svg');document.querySelectorAll('.cb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===state.g));
+ const gt=document.getElementById('gridtext'),G=R.grid;
+ if(state.g[0]==='m'){const k=state.g==='mFD'?'lisa_FD':'lisa_cons';drawMap(el,k,true);const C=classer(META[k]);document.getElementById('gleg').innerHTML=C.leg.map(([c,t,n])=>`<span><i style="background:${c||css('--zero')}"></i>${t} (${n})</span>`).join('');
+  gt.textContent=k==='lisa_FD'?'Hot and cold spots of fire density, both seasons combined.':`Hot spots found separately for each season. ${R.lisa_cons.HH2.join(', ')} is a hot spot in both; ${R.lisa_cons.HH1.length} municipalities (${R.lisa_cons.HH1.join(', ')}) in one season only, almost all in 2011, because in 2013 fires were spread more evenly between municipalities.`;return}
+ const W=el.clientWidth,H=el.clientHeight;if(!W)return;const pr=proj(W,H),path=d3.geoPath(pr);
+ const dens=GRID.dens,br=[1,2,4,8],cols=d3.range(5).map(i=>d3.interpolateYlOrRd(.12+.83*i/4)),sc=d3.scaleThreshold().domain(br).range(cols);
+ const col=i=>state.g==='gD'?(dens[i]>0?sc(dens[i]):css('--zero')):state.g==='gL'?(LISA[GRID.lisa[i]]||css('--zero')):(CONS[GRID.cons[i]]||css('--zero'));
+ svg.innerHTML=base(path,W,H)+FC.features.map(ft=>`<path d="${path(ft)}" fill="${css('--zero')}" stroke="none"/>`).join('')+GRID.geoms.map((gm,i)=>`<path d="${path(gm)}" fill="${col(i)}" stroke="${css('--panel')}" stroke-width=".6"><title>${GRID.n[i]} fires, ${f(GRID.land[i],0)} km² of land</title></path>`).join('')+FC.features.map(ft=>`<path d="${path(ft)}" fill="none" stroke="${css('--ink')}" stroke-opacity=".25" stroke-width=".5"/>`).join('');
+ if(state.g==='gD'){const labs=['None','> 0 – 1','1 – 2','2 – 4','4 – 8','> 8'],cs=[css('--zero'),...cols],cnt=cs.map((c,j)=>dens.filter(v=>j==0?v===0:v>0&&sc(v)===c).length);
+  document.getElementById('gleg').innerHTML=cs.map((c,j)=>`<span><i style="background:${c}"></i>${labs[j]} (${cnt[j]})</span>`).join('')+'<span>fires / 100 km² of land / yr</span>';
+  gt.textContent=`The grid uses squares of equal size, so large and small municipalities do not distort the picture. ${G.cells} cells with at least 10 km² of land; ${G.with_fire} had fires. Ten fires in very small coastal cells are left out.`}
+ else{const P=state.g==='gL'?LISA:CONS,N=state.g==='gL'?LL:CL,arr=state.g==='gL'?GRID.lisa:GRID.cons,cnt=d3.rollup(arr,v=>v.length,d=>d);document.getElementById('gleg').innerHTML=Object.entries(P).map(([k,c])=>`<span><i style="background:${c||css('--zero')}"></i>${N[k]} (${cnt.get(k)||0})</span>`).join('');
+  gt.textContent=state.g==='gL'?`${G.lisa['High-High']||0} hot-spot cells with both seasons combined.`:`Hot spots found separately for each season: ${G.cons['High-High both seasons']||0} cells are hot spots in both seasons and ${G.cons['High-High one season']||0} in one. The persistent cells lie around Šibenik, Vodice, Skradin, Drniš, Promina, Kistanje and Knin.`}}
+function drawAll(){drawMap(document.getElementById('map'),state.v,false);drawScatter();document.querySelectorAll('.plate .fig').forEach(el=>drawMap(el,el.dataset.k,true))}
+function text(){const S=R.summary,Y=R.years;const set=(id,v)=>document.getElementById(id).textContent=v;
+ set('iarea',f(S.area,0));set('ipop61',f(S.pop61,0));set('ipop11',f(S.pop11,0));set('ipop21',f(S.pop21,0));set('igrass',f(S.lc_pct.lc_grass,0));set('idecid',f(S.lc_pct.lc_decid,0));
+ const k=[[f(S.f11+S.f13,0),`fires over 0.5 ha in the 2011 and 2013 seasons`],[f(S.ha_total_exM,0)+' ha',`burned, plus 5,604 ha in the Milna fire`],['72',`municipalities, ${f(S.area,0)} km²`],['37%','of fires in 8 municipalities covering 20% of the area']];
+ document.getElementById('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+ document.getElementById('yrtext').textContent=`Municipalities with many fires in 2011 also tended to have many in 2013 (Kendall's τ = ${f(Y.tau_FD[0],2)}, ${pp(Y.tau_FD[1])}), and the agreement is stronger on the 10 km grid (τ = ${f(R.grid.tau_years[0],2)}). ${Y.both} municipalities had fires in both seasons, ${Y.only11} only in 2011, ${Y.only13} only in 2013, and ${Y.none} in neither. The count model finds the same conditions with the same strength in each season, which supports combining them.`;
+ const C=S.county;document.getElementById('tcounty').innerHTML=`<thead><tr><th>County</th><th class="n">Area (km²)</th><th class="n">Fires 2011</th><th class="n">Fires 2013</th><th class="n">Fires / 100 km² / yr</th></tr></thead><tbody>`+Object.entries(C).reverse().map(([n,c])=>`<tr><td>${n}</td><td class="n">${f(c.area,0)}</td><td class="n">${c.f11}</td><td class="n">${c.f13}</td><td class="n">${f((c.f11+c.f13)/2/c.area*100,2)}</td></tr>`).join('')+'</tbody>';
+ document.getElementById('ttop').innerHTML=`<thead><tr><th>Municipality</th><th class="n">Fires</th><th class="n">Fires / 100 km² / yr</th></tr></thead><tbody>`+S.top.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${f(r[2],2)}</td></tr>`).join('')+'</tbody>';
+ const L=R.landcover,mx=d3.max(L,r=>Math.max(r.share11,r.share13));
+ document.getElementById('lcshare').innerHTML=L.map(r=>`<div class="r"><span>${r.lc}</span><div><div class="tr" style="margin-bottom:3px"><span style="width:${r.share11/mx*100}%;background:var(--ember)"></span></div><div class="tr"><span style="width:${r.share13/mx*100}%;background:var(--slate)"></span></div></div><span class="v">${f(r.share11,0)}%<br>${f(r.share13,0)}%</span></div>`).join('');
+ document.getElementById('chitext').textContent=`Grassland held ${f(L[1].share11,0)}% of fires in 2011 and ${f(L[1].share13,0)}% in 2013; the mix of land cover burned does not differ significantly between the seasons (${pp(R.lc_chi2[2])}).`;
+ document.getElementById('t3').innerHTML=`<thead><tr><th>Land cover</th><th class="n">% of area</th><th class="n">Fires</th><th class="n">% of fires</th><th class="n">Burned (ha)</th><th class="n">% of burned area</th><th class="n">Average fire (ha)</th><th class="n">Fires / 100 km² / yr</th></tr></thead><tbody>`+
+ L.map(r=>`<tr><td>${r.lc}</td><td class="n">${f(r.pct_area,1)}</td><td class="n">${r.n}</td><td class="n">${f(r.pct_fires,1)}</td><td class="n">${f(r.ha,0)}</td><td class="n">${f(r.pct_ha,1)}</td><td class="n">${f(r.avg,1)}</td><td class="n">${f(r.per100y,1)}</td></tr>`).join('')+'</tbody>';
+ document.getElementById('t3note').textContent=`Grassland has ${f(L[1].pct_fires,0)}% of fires and ${f(L[1].pct_ha,0)}% of burned area. For their area, grassland and maquis burn most often (${f(L[1].per100y,1)} and ${f(L[2].per100y,1)} fires per 100 km² a year) and deciduous forest least (${f(L[4].per100y,1)}). Fires in coniferous forest are the largest, ${f(L[3].avg,0)} ha on average. This matches the longer record for Croatia, where scrub and grassland fires are frequent but small and forest fires several times larger (Tekić et al. 2024). ${R.lc_other} fires on built-up land, water or other habitats are not shown.`;}
+function tk(){const K=R.kendall;let g='';
+ const hold=a=>a[2]<.05?['yes','Yes']:a[1]<.05?['lik','Likely']:a[1]<.10?['may','Maybe']:['no','No'];
+ const c=(a,h)=>{const[cl,t]=hold(a);return `<td class="n">${f(a[0],2)}</td>`+(h?`<td class="${cl}">${t}</td>`:'')};
+ const s=a=>`<td class="n">${f(a[0],2)}${a[1]<.05?' ·':''}</td>`;
+ document.getElementById('tk').innerHTML=`<thead><tr><th>Condition</th><th class="n">Link with fire density</th><th>Holds up?</th><th class="n">Link with burned area</th><th>Holds up?</th><th class="n">2011</th><th class="n">2013</th></tr></thead><tbody>`+
+ K.map(r=>{let h='';if(r.grp!==g){g=r.grp;h=`<tr class="grp"><td colspan="7">${g}</td></tr>`}return h+`<tr><td>${esc(r.label)}</td>${c(r.FD,1)}${c(r.BAI,1)}${s(r.FD11)}${s(r.FD13)}</tr>`}).join('')+'</tbody>';
+
+ document.querySelector('#corr .note').innerHTML='Yes: passes the strict check that allows for testing 21 conditions at once. Likely: passes the usual check (p &lt; 0.05, i.e. at least 95% confidence) but not the strict one. Maybe: a weaker signal between 90% and 95% confidence (p between 0.05 and 0.10), worth noting but not firm evidence. No: no reliable link. In the season columns a dot marks p &lt; 0.05. Burned area excludes Milna.';}
+function moran(){const M=R.moran,rows=[['Fire density, both seasons','FD'],['Fire density, 2011','FD11'],['Fire density, 2013','FD13'],['Burned area, both seasons','BAI']];
+ const sig=p=>p<0.05?'Yes':'No';
+ document.getElementById('tmoran').innerHTML=`<thead><tr><th>Do fires cluster?</th><th class="n">Moran's I</th><th>Clustered?</th></tr></thead><tbody>`+rows.map(([l,k])=>{const a=M[k+'|queen'];return `<tr><td>${l}</td><td class="n">${f(a[0],2)}</td><td>${sig(a[2])} (${pp(a[2])})</td></tr>`}).join('')+
+ `<tr><td>Fire density, 10 km grid</td><td class="n">${f(R.grid.moran[0],2)}</td><td>${sig(R.grid.moran[2])} (${pp(R.grid.moran[2])})</td></tr></tbody>`;
+ const Ls=R.lisa;document.getElementById('lisatext').textContent=`With both seasons combined, ${Ls.FD.HH.length} municipalities form a hot spot: ${Ls.FD.HH.join(', ')}. Cold spots lie on the Makarska Riviera and in the inland hinterland of Split-Dalmatia (${Ls.FD.LL.join(', ')}).`;
+ const P=R.cluster_profile;document.getElementById('tprof').innerHTML=`<thead><tr><th>Typical value (median)</th><th class="n">Hot spot</th><th class="n">Other 64</th><th>Clear difference?</th></tr></thead><tbody>`+P.rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${f(r[1],1)}</td><td class="n">${f(r[2],1)}</td><td>${r[3]<0.05?'Yes':'No'}</td></tr>`).join('')+'</tbody>';
+ const ip=R.inland_pop;
+ document.getElementById('proftext').textContent=`The hot spot covers ${P.area_share}% of the area but has ${P.fire_share}% of fires. It stands out for grassland and low karst plateaus, a landscape that around Šibenik has shifted from pasture to scrub and pine over the past two centuries (Tekić et al. 2024). Its population trends are mixed: the inland part (Ervenik, Kistanje, Promina, Skradin) fell from ${f(ip[0],0)} people in 1961 to ${f(ip[2],0)} in 2021, while the coastal part (Šibenik, Primošten, Marina, Seget) held steady. Even after allowing for these conditions, Šibenik-Knin has about twice the fire rate of Split-Dalmatia, which points to causes the data do not measure and that interviewees raised (Jajtić et al. 2019): land abandoned after the 1991–95 war, minefields, unresolved ownership and deliberate ignition.`;}
+function resid(){const T=R.resid_top,B=R.resid_bottom;
+ document.getElementById('residtext').innerHTML=`<p style="margin:0 0 8px">For every municipality the model works out an <b>expected</b> number of fires from its land cover, elevation, population and size. Comparing this with the number that actually happened shows where something else is going on. The difference is called the <b>residual</b>: near 0, the municipality behaves as its conditions predict; positive, it had more fires than expected; negative, fewer.</p><p style="margin:0 0 8px">${esc(T[0][0])} had ${T[0][1]} fires where about ${f(T[0][2],0)} were expected, and ${esc(T[2][0])} ${T[2][1]} where ${f(T[2][2],0)} were expected. ${esc(B[0][0])} had ${B[0][1]} against ${f(B[0][2],0)} expected, and ${esc(B[1][0])} ${B[1][1]} against ${f(B[1][2],0)}. The residuals are mapped in the explorer ("More or fewer fires than expected").</p><p style="margin:0">If the model had captured everything, these differences would be scattered randomly. Instead, municipalities with more fires than expected sit next to each other in Šibenik-Knin. Adding a term for the county removes that pattern: something about Šibenik-Knin raises fire rates beyond the measured conditions.</p>`;}
+function irr(){const el=document.getElementById('irr'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const lab={el_200_500_z:'Elevation 200–500 m',lc_grass_z:'Grassland',lc_maquis_z:'Maquis and scrub',lc_mixed_z:'Mixed forest',pop_chg_pct_z:'Population growth since 1961',agri01_pct_z:'Agric. population 2001',ageing11_z:'Ageing index 2011',y13:'Season 2013 (vs 2011)',sk:'Šibenik-Knin county'};
+ const mods=state.m==='pool'?[[R.nb_panel,'Both seasons',css('--ember')],[R.nb_panel_county,'Both seasons, with county',css('--slate')]]:[[R.nb_year['2011'],'2011',css('--ember')],[R.nb_year['2013'],'2013',css('--olive')]];
+ document.querySelectorAll('.mb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===state.m));
+ const keys=Object.keys(lab).filter(k=>mods.some(([m])=>m.irr[k])),L=W<460?130:190,Rr=14,T=10,B=44,rowH=(H-T-B)/keys.length;
+ const x=d3.scaleLog().domain([0.6,3.5]).range([L,W-Rr]);
+ let s=[0.7,1,1.5,2,3].map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H-B}" stroke="${t===1?css('--ink'):css('--line')}"/><text x="${x(t)}" y="${H-B+16}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${t===1?'1 (no change)':'×'+t}</text>`).join('');
+ keys.forEach((k,i)=>{const yc=T+rowH*(i+.5);s+=`<text x="${L-8}" y="${yc+4}" font-size="${W<460?12:13}" text-anchor="end" fill="${css('--ink')}">${lab[k]}</text>`;
+  mods.forEach(([m,,c],j)=>{const v=m.irr[k];if(!v)return;const yy=yc+(j-.5)*Math.min(10,rowH/3);const lo=Math.max(v[1],.6),hi=Math.min(v[2],3.5);
+   s+=`<line x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="2"/><circle cx="${x(v[0])}" cy="${yy}" r="${v[3]<.05?5:3.5}" fill="${v[3]<.05?c:css('--panel')}" stroke="${c}" stroke-width="2"><title>${esc(lab[k])}: ×${f(v[0],2)} (${f(v[1],2)}–${f(v[2],2)}), ${pp(v[3])}</title></circle>`})});
+ s+=`<text x="${W-Rr}" y="${H-4}" font-size="12" text-anchor="end" fill="${css('--mute')}">Change in fire rate (log scale)</text>`;svg.innerHTML=s;
+ document.getElementById('irrleg').innerHTML=mods.map(([m,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+'<span>Filled point: clear effect (p &lt; .05)</span>';
+ const P=R.nb_panel,PC=R.nb_panel_county,Y=R.nb_year;
+ document.getElementById('nbnote').textContent=state.m==='pool'?`A typical rise in grassland share goes with ${f((P.irr.lc_grass_z[0]-1)*100,0)}% more fires, in maquis share with ${f((P.irr.lc_maquis_z[0]-1)*100,0)}% more, and in population growth since 1961 with ${f((P.irr.pop_chg_pct_z[0]-1)*100,0)}% more. Agricultural population and ageing make no clear difference. Adding the county improves the model (AIC falls from ${f(P.aic,0)} to ${f(PC.aic,0)}): Šibenik-Knin has about ${f(PC.irr.sk[0],1)} times the fire rate of Split-Dalmatia once the other conditions are allowed for.`
+  :`Fitted to each season on its own, grassland and maquis raise fire rates in both (grassland ×${f(Y['2011'].irr.lc_grass_z[0],2)} in 2011 and ×${f(Y['2013'].irr.lc_grass_z[0],2)} in 2013; maquis ×${f(Y['2011'].irr.lc_maquis_z[0],2)} and ×${f(Y['2013'].irr.lc_maquis_z[0],2)}). None of the effects differs significantly between the seasons.`;}
+function size(){const el=document.getElementById('size'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const s=R.size.sizes,L=40,B=34,T=26,Rr=10;
+ const edges=[0.5,1,2,5,10,20,50,100,200,500,1000,6000];const x=d3.scaleLog().domain([0.5,6000]).range([L,W-Rr]);const bins=edges.slice(0,-1).map((a,i)=>[a,edges[i+1],s.filter(v=>v>=a&&v<edges[i+1]).length]);
+ const y=d3.scaleLinear().domain([0,d3.max(bins,b=>b[2])]).nice().range([H-B,T]);
+ svg.innerHTML=y.ticks(4).map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${L-6}" y="${y(t)+4}" font-size="12" text-anchor="end" fill="${css('--mute')}">${t}</text>`).join('')+
+ bins.map(([a,b,n])=>`<rect x="${x(a)+1}" y="${y(n)}" width="${x(b)-x(a)-2}" height="${H-B-y(n)}" fill="${css('--ember')}"><title>${a}–${b} ha: ${n} fires</title></rect>`).join('')+
+ edges.slice(0,-1).filter((e,i)=>W>420||i%2==0).map(e=>`<text x="${x(e)}" y="${H-B+16}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${e>=1000?e/1000+'k':e}</text>`).join('')+`<text x="${W-Rr}" y="${H-4}" font-size="12" text-anchor="end" fill="${css('--mute')}">Fire size, ha (each step multiplies)</text><text x="${L-6}" y="12" font-size="12" fill="${css('--mute')}">Number of fires</text>`;
+ const F=R.size;document.getElementById('sizenote').textContent=`All ${F.n} fires: half burned ${F.median} ha or less, ${f(F.lt5,0)}% less than 5 ha, and only ${F.gt100} more than 100 ha. Apart from the Milna fire (rightmost bar), the largest burned ${f(F.max_exM,0)} ha, and the ten largest account for ${F.top10_share}% of the burned area.`;}
+function week(){const el=document.getElementById('week'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const w=R.weekly,w11=R.weekly11,W11=R.weather11,L=40,Rr=10,T=14,B=30,gap=10,bgap=26,ph=(H-T-B-2*gap-bgap)/4;
+ const x=d3.scaleBand().domain(d3.range(1,53)).range([L,W-Rr]).padding(.15),cx=k=>x(k)+x.bandwidth()/2;
+ const mx=Math.max(d3.max(w.fires),d3.max(w11));const tops=[T,T+ph+gap,T+2*ph+gap+bgap,T+3*ph+2*gap+bgap];
+ const yF=t=>d3.scaleLinear().domain([0,mx]).range([t+ph,t]);const yT=t=>d3.scaleLinear().domain([0,34]).range([t+ph,t]);const pmax=Math.max(d3.max(w.pSplit),d3.max(W11.p));const yP=d3.scaleLinear().domain([0,pmax]).range([0,ph*0.9]);
+ const grid=(y,ticks,fmt)=>ticks.map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${L-6}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="${css('--mute')}">${fmt(t)}</text>`).join('');
+ const fires=(arr,t,lab)=>{const y=yF(t);return grid(y,[0,20,40],v=>v)+arr.map((v,i)=>`<rect x="${x(i+1)}" y="${y(v)}" width="${x.bandwidth()}" height="${y(0)-y(v)}" fill="${css('--ember')}"><title>${lab}, week ${i+1}: ${v} fires</title></rect>`).join('')+`<text x="${L+4}" y="${t+12}" font-size="12" font-weight="600" fill="${css('--ink')}">Fires ${lab}</text>`};
+ const wx=(temp,rain,t,lab)=>{const y=yT(t);return grid(y,[10,30],v=>v+'°')+rain.map((v,i)=>`<rect x="${x(i+1)}" y="${t}" width="${x.bandwidth()}" height="${yP(v||0)}" fill="${css('--slate')}" fill-opacity=".35"><title>${lab}, week ${i+1}: ${f(v,1)} mm</title></rect>`).join('')+`<path d="${temp.map((v,i)=>`${i?'L':'M'}${cx(i+1)},${y(v)}`).join('')}" fill="none" stroke="${css('--ink')}" stroke-width="1.6"/><text x="${W-Rr}" y="${t+ph-4}" font-size="12" text-anchor="end" font-weight="600" fill="${css('--ink')}">Weather ${lab}</text>`};
+ svg.innerHTML=fires(w11,tops[0],'2011')+wx(W11.t,W11.p,tops[1],'2011')+fires(w.fires,tops[2],'2013')+wx(w.tSplit,w.pSplit,tops[3],'2013')+
+  `<line x1="${L}" x2="${W-Rr}" y1="${tops[2]-bgap/2}" y2="${tops[2]-bgap/2}" stroke="${css('--ink')}" stroke-opacity=".3"/>`+
+  [1,10,20,30,40,52].map(k=>`<text x="${cx(k)}" y="${H-B+16}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${k}</text>`).join('')+`<text x="${W-Rr}" y="${H-4}" font-size="12" text-anchor="end" fill="${css('--mute')}">Week of year</text>`;
+ const t=R.weekly_tau,sp=R.spring11;
+ document.getElementById('weeknote').textContent=`In both seasons, weeks that were hotter and drier had more fires (link with temperature: τ = ${f(W11.tau_t[0],2)} in 2011 and ${f(t.tSplit[0],2)} in 2013; with rain: ${f(W11.tau_p[0],2)} and ${f(t.pSplit[0],2)}). 2013 had one sharp peak in August. 2011 had a long dry summer and an unusually active late winter and spring: ${sp[0]} fires (${f(sp[0]/sp[2]*100,0)}%) fell between February and April, the season of agricultural burning described by fire-fighters and farmers (Jajtić et al. 2019). That spring was unusually dry: February to April brought about 69 mm of rain at Split, roughly a third of the long-term average of about 190 mm. 2011 was also much drier overall, with 579 mm of rain against 975 mm in 2013. The 2013 weekly counts come from the fire register and also include some fires under 0.5 ha (285 in all).`;}
+function summary(){const S=R.summary,L=R.landcover,P=R.nb_panel,PC=R.nb_panel_county,G=R.grid,CP=R.cluster_profile;
+ const items=[
+  ['Fires are frequent but mostly small',`${f(S.f11+S.f13,0)} fires over 0.5 ha were recorded in two seasons; almost half burned less than 5 ha. A handful of large fires, above all the Milna fire on Brač, account for most of the burned area.`],
+  ['Two fire seasons a year',`The main peak is in July and August, when weekly fires follow heat and drought. In 2011, after an unusually dry winter and spring, over a third of fires came between February and April, the period of agricultural burning described by fire-fighters (Jajtić et al. 2019).`],
+  ['Grassland is where most fires start',`Grassland covers ${f(L[1].pct_area,0)}% of the area but has ${f(L[1].pct_fires,0)}% of fires and ${f(L[1].pct_ha,0)}% of burned area. Much of this grassland is former pasture turning into scrub (Tekić et al. 2024). Maquis and scrub burn as often for their area, in line with Pavlek et al. (2016) and Jajtić et al. (2019). Coniferous forest has fewer but larger fires; deciduous forest burns least.`],
+  ['Fires cluster in the Šibenik hinterland',`Eight municipalities between Knin, Šibenik and Trogir hold ${CP.fire_share}% of fires on ${CP.area_share}% of the area. On the 10 km grid, ${G.cons['High-High both seasons']} squares around Šibenik, Vodice, Skradin, Drniš, Promina, Kistanje and Knin are hot spots in both seasons.`],
+  ['Land cover and relief explain much of the pattern',`More grassland and maquis go with higher fire rates in both seasons. Over the two seasons together, municipalities with more land between 200 and 500 m have more fires and those with more land above 500 m fewer.`],
+  ['Population matters, but not as expected',`The share of agricultural population and ageing show no link with fires. Municipalities whose population grew since 1961 have more fires (${f((P.irr.pop_chg_pct_z[0]-1)*100,0)}–${f((PC.irr.pop_chg_pct_z[0]-1)*100,0)}% more per typical step), as Pavlek et al. (2016) also found for 2013, consistent with fires starting at the wildland–urban interface (WUI), where settlements spread into vegetation along the coast (Tekić et al. 2024).`],
+  ['Something beyond the data raises fire rates in Šibenik-Knin',`After all measured conditions, the county still has about ${f(PC.irr.sk[0],0)} times the fire rate of Split-Dalmatia. Interviews with fire-fighters and farmers (Jajtić et al. 2019) suggest why: war-era land abandonment, minefields, ownership disputes and deliberate ignition.`],
+  ['Next steps for research','More fire seasons and mapped fire perimeters, rather than ignition points, would show how much single large fires shape the pattern. Mapping abandoned land directly, from cadastral records or satellite change (as in Tekić et al. 2024), linking fires to official cause and arson records, and interviewing planners, police and landowners could explain the part of the pattern the model leaves open.']];
+ document.getElementById('sumlist').innerHTML=items.map(([h,t])=>`<li><b>${esc(h)}</b>${esc(t)}</li>`).join('');}
+function init(){
+ const sel=document.getElementById('var');const grps=[...new Set(VARS.map(v=>v[0]))];sel.innerHTML=grps.map(g=>`<optgroup label="${g}">${VARS.filter(v=>v[0]===g).map(v=>`<option value="${v[1]}">${esc(v[2])}</option>`).join('')}</optgroup>`).join('');
+ sel.addEventListener('change',()=>{state.v=sel.value;drawAll()});
+ document.getElementById('pts').addEventListener('change',e=>{state.pts=e.target.checked;drawAll()});
+ const yb=k=>{state.y=k;document.getElementById('yFD').setAttribute('aria-pressed',k==='FD');document.getElementById('yBAI').setAttribute('aria-pressed',k==='BAI');drawScatter()};
+ document.getElementById('yFD').addEventListener('click',()=>yb('FD'));document.getElementById('yBAI').addEventListener('click',()=>yb('BAI'));
+ document.querySelectorAll('.cb').forEach(b=>b.addEventListener('click',()=>{state.g=b.dataset.g;clusterMap()}));
+ document.querySelectorAll('.mb').forEach(b=>b.addEventListener('click',()=>{state.m=b.dataset.m;irr()}));
+ document.getElementById('plategrid').innerHTML=PLATES.map(([k,h,p])=>`<button class="plate" data-k="${k}"><div class="fig" data-k="${k}"><svg aria-hidden="true"></svg></div><h3>${esc(h)}</h3><p>${esc(p)}</p></button>`).join('');
+ document.querySelectorAll('button.plate').forEach(b=>b.addEventListener('click',()=>{state.v=b.dataset.k;sel.value=state.v;drawAll();document.getElementById('explore').scrollIntoView({behavior:'smooth'})}));
+ text();tk();moran();resid();summary();
+ {const M=R.weather_model,v=Math.round(M['fires ~ t + logp']*100);
+  document.getElementById('wxbox').innerHTML=`<p style="margin:0 0 10px"><b>How much does weather explain?</b> Weather is not part of the model that compares municipalities, because within a season they all share much the same weather. It explains <i>when</i> fires happen instead: temperature and rain at Split alone account for about ${v}% of the differences in fire numbers between weeks (${Math.round(M.y2013*100)}% in 2013; ${Math.round(M.y2011*100)}% in 2011, when spring burning added many fires in cool but unusually dry weeks).</p><div style="font-size:14px;margin-bottom:6px">Differences between weeks explained by weather</div><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;height:14px;background:var(--zero);position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:${v}%;background:var(--olive)"></span></div><b style="font-size:15px">${v}%</b></div><p style="margin:0">Local differences in wind and drought between the coast and the hinterland are not measured, and a few windy, dry days can decide whether a fire stays small.</p>`;}
+ {const P=R.nb_panel,PC=R.nb_panel_county,a=Math.round(P.pseudo_r2*100),b=Math.round(PC.pseudo_r2*100)-a,c=100-a-b;
+  const segs=[[a,css('--ember'),'Land cover, relief and population'],[b,css('--slate'),'Šibenik-Knin county'],[c,css('--zero'),'Not in the data']];
+  const arc=d3.arc().innerRadius(72).outerRadius(112).cornerRadius(2),pie=d3.pie().sort(null).value(d=>d[0]).padAngle(0.012);
+  const ring=pie(segs).map(d=>`<path d="${arc(d)}" fill="${d.data[1]}" stroke="${css('--line')}" stroke-width=".6"/>`).join('');
+  document.getElementById('r2text').innerHTML=`<div><p style="margin:0 0 10px"><b>How much does the model explain?</b> The model explains ${a+b}% of the differences in fire numbers between municipalities. The rest comes from causes that the data do not measure.</p><p style="margin:0 0 10px">The interviews point to several (Jajtić et al. 2019): deliberate ignition, which fire-fighters believe is far more common than records show; agricultural waste burning that escapes control; abandoned and overgrown plots next to maintained land; and steep, inaccessible terrain with few fire trails and hydrants, minefields and unresolved ownership, which slow firefighting.</p><p style="margin:0">The longer view adds more (Tekić et al. 2024): fuel building up as pasture turns to scrub and pine, an ageing farming population losing the knowledge of safe burning, and houses spreading into vegetation along the coast.</p></div>
+  <figure style="margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-125 -125 250 250" style="width:100%;max-width:280px;height:auto" role="img" aria-label="Ring chart: ${a+b}% of differences explained, ${c}% not in the data">${ring}<text text-anchor="middle" y="-2" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="44" fill="${css('--ink')}">${a+b}%</text><text text-anchor="middle" y="24" font-size="14" fill="${css('--mute')}">explained</text></svg>
+  <figcaption class="legend" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:14px;margin-top:12px">${segs.map(([v,c2,l])=>`<span><i style="background:${c2}"></i><b style="color:var(--ink)">${v}%</b> ${l}</span>`).join('')}</figcaption></figure>`;}
+ const redraw=()=>{locMap();drawAll();clusterMap();irr();size();week()};
+ const ro=new ResizeObserver(redraw);['locmap','map','sc','hist','grid','irr','size','week'].forEach(id=>ro.observe(document.getElementById(id)));
+ const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}
+fetch('data/atlas.json').then(r=>r.json()).then(j=>{R=j.R;D=j.rows;PTS=j.pts;GRID=j.grid;BRK=j.breaks;BG=j.bg;FC={type:'FeatureCollection',features:j.geoms.map(g=>({type:'Feature',geometry:g}))};init()}).catch(()=>{document.getElementById('info').textContent='The atlas data could not be loaded.'});
+}
+</script>
+</body>
+</html>
