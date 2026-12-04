@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Požari i promjene krajolika u Dalmaciji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk; an atlas that explains each finding in plain words before the statistics behind it.
+   IDEA: a thematic atlas sheet: an introductory plate of the study area, then plates of maps with legend boxes beside the tables.
+   PICTURE: the study-area map with every fire as a point on the Adriatic coast, then the live choropleth explorer.
+   COLOUR and TYPE: karst limestone ground, charcoal ink, ember sequence for fire; olive for vegetation, slate blue for people and rain, pale sea. Barlow Semi Condensed + Barlow.
+   LAYOUT: introduction; when and how big; which land burns; where (explorer, plates, clusters); what goes with more fires; model; do the seasons agree; summary; methods. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ed,#151412);--panel:light-dark(#ffffff,#1f1d1a);--ink:light-dark(#1d1c1a,#ece8e1);--mute:light-dark(#625e57,#a49e94);
+--line:light-dark(#d9d5cc,#3a3732);--ember:light-dark(#c2410c,#f97316);--zero:light-dark(#ebe8e1,#2a2824);--sea:light-dark(#dde8ee,#142029);--bgland:light-dark(#f3f1ec,#24221f);
+--olive:light-dark(#4d7c0f,#a3c65a);--slate:light-dark(#1e4f8a,#7fb0ea);--band:light-dark(#e8e4dc,#1b1a17);--sk:light-dark(#ecdfcc,#3a3128);--sd:light-dark(#dfe5d8,#2a3126);--b0:light-dark(#7f1d1d,#fecaca);--rg:light-dark(#a16207,#facc15);--hot:light-dark(#f6d7c6,#4a2b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.8vw,48px);font-weight:700;max-width:none;text-wrap:pretty}
+h2{font-size:clamp(24px,2.8vw,34px);font-weight:700;margin-bottom:10px;max-width:46ch}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{max-width:70ch;margin:0 0 12px}
+a{color:var(--slate)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band.alt{background:var(--band)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;margin-top:12px}
+.kicker{font-size:15px;color:var(--mute);margin:0 0 6px}
+.nav{display:flex;gap:6px 18px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-size:15px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--ember)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:60px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;margin-top:20px}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h3{margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0}
+.kpi{background:var(--panel);padding:14px 16px}.kpi b{display:block;font:700 clamp(24px,2.8vw,32px)/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.kpi span{color:var(--mute);font-size:14px}
+.aside{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ember);padding:14px 16px;margin-top:16px}
+.aside h3{margin-top:0}
+.explorer{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.explorer{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border:1px solid var(--line);padding:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ember)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#map{min-height:min(62vh,560px)}#retmap{min-height:min(64vh,560px)}#locmap{min-height:min(60vh,520px)}
+#map::before,#retmap::before,#locmap::before,#grid::before{content:"";display:block;padding-top:77%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:12px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.legend i.dot{width:11px;height:11px;border-radius:50%}.legend i.ln{height:3px;border:0;vertical-align:3px}
+.info{font-size:15px;min-height:150px}.info table{width:100%;border-collapse:collapse}.info td{padding:3px 0;border-bottom:1px solid var(--line)}.info td+td{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.stack tr.grp{display:block;padding:0}.stack tr.grp td{padding:8px 0 4px;background:none;border-bottom:2px solid var(--ink)}.stack tr.grp td::before{content:none}.t.stack td.n,.t.stack th.n{text-align:start}.t.stack tr{padding-block:6px}}
+.flowfig{background:var(--bg);border-top:1px solid var(--line);margin:18px -14px -14px;padding:6px 14px 14px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:0 10px;align-items:center;margin:16px 0 10px}
+.stage{background:var(--panel);border:1px solid var(--line);padding:14px 10px;text-align:center;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif}.stage small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--mute);margin-top:4px}
+.arw{display:grid;gap:12px}.arw>div{font-size:14px;line-height:1.25}.arw b{font-variant-numeric:tabular-nums;white-space:nowrap}.arw svg{display:block;width:100%;height:22px;overflow:visible}
+.arw .ov{color:var(--olive)}.arw .fi{color:var(--ember)}.arw .fi{text-align:right}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr);gap:8px}.arw{grid-template-columns:1fr 1fr;padding:2px 6px}.arw svg{display:none}.arw .fi{text-align:right}.arw .ov::before{content:"↓ "}.arw .fi::before{content:"↑ "}}
+details.check{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--slate)}details.check>summary{cursor:pointer;list-style:none;padding:16px 18px}details.check>summary::-webkit-details-marker{display:none}
+details.check .h{display:block;font:700 clamp(21px,2.2vw,26px)/1.1 "Barlow Semi Condensed",sans-serif;margin:2px 0 6px}details.check .sub{display:block;color:var(--mute);max-width:none}details.check .sub u{color:var(--slate);text-decoration:none;font-weight:600;white-space:nowrap}details.check .sub u::after{content:" ▾"}details.check[open] .sub u{display:none}details.check .body{padding:0 18px 18px}
+.wrap>p:not(.kicker){max-width:100ch}.wrap>.scroll+p.note{max-width:none}
+.wdtm{background:light-dark(#eaf1f8,#16212c);border-left:4px solid var(--slate);padding:10px 14px;margin:12px 0;font-size:15px;line-height:1.5;max-width:none;color:var(--ink)}.wdtm>b:first-child{display:block;font:600 16px/1.2 "Barlow Semi Condensed",sans-serif;color:var(--slate);margin-bottom:3px}
+sup.fn{font-size:.68em;line-height:0;margin-left:1px}sup.fn a{text-decoration:none;font-weight:600}
+ol.refs{font-size:14px;color:var(--mute);padding-left:1.6em;margin:6px 0 0;max-width:none}ol.refs li{margin:5px 0;padding-left:4px}ol.refs li:target{background:var(--hot);color:var(--ink)}
+@media(min-width:901px){.intro>.sheet,#when .two>div:last-child,#clusters .two>div:last-child{position:sticky;top:64px;align-self:start}}
+@media(max-width:900px){.intro>.sheet{order:-1}}
+@media(max-width:600px){#plategrid.plates{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.plate{padding:8px}.plate .fig{min-height:130px}.plate h3{font-size:15px}.plate p{display:none}.kpi b{font-size:24px}.band{padding-block:28px}h2{max-width:none}}
+.proof{max-width:none;margin:0;background:var(--bg);border-left:4px solid var(--olive);padding:12px 16px}.proof>b:first-child{font:600 18px/1.2 "Barlow Semi Condensed",sans-serif;color:var(--olive)}
+.scroll+.note{max-width:none;columns:2 300px;column-gap:40px;margin-top:8px}
+
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.plate{background:var(--panel);border:1px solid var(--line);padding:10px;cursor:pointer;text-align:left;border-radius:0;display:block;width:100%}
+.plate .fig{min-height:200px}.plate h3{font-size:16px;margin:6px 0 2px}.plate p{font-size:13px;color:var(--mute);margin:0}.plate:hover{border-color:var(--ember)}
+table.t{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
+.t th,.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.t th{font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink)}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tr.grp td{font-weight:600;background:var(--band);font-size:13px;color:var(--mute)}
+.t td.yes{font-weight:600;color:var(--ember)}.t td.lik{color:var(--ink)}.t td.may{color:var(--ink);font-style:italic}.t td.no{color:var(--mute)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.rows .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.rows .tr{height:10px;background:var(--zero);position:relative}.rows .tr span{position:absolute;left:0;top:0;bottom:0}
+.rows .v{text-align:right;font-variant-numeric:tabular-nums}
+.explain{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:10px 0 14px;font-size:15px}
+.explain.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 36px;padding:20px 22px;margin-top:22px;align-items:center}@media(max-width:760px){.explain.cols{grid-template-columns:minmax(0,1fr)}}.explain.cols p{max-width:none}
+.summary{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.summary li{background:var(--panel);border:1px solid var(--line);padding:14px 16px}
+.summary b{display:block;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:6px}
+dl.gl{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr);gap:6px 16px;margin:8px 0 0;font-size:15px}dl.gl dt{font-weight:600}dl.gl dd{margin:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);padding:5px 9px;font-size:13px;border-radius:3px;display:none;z-index:9}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.rows .r{grid-template-columns:7em minmax(0,1fr) 3em}dl.gl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){path.m{transition:fill .35s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav" aria-label="Poglavlja"><a href="#intro">Uvod</a><a href="#when">Dinamika požara</a><a href="#landcover">Zemljišni pokrov</a><a href="#explore">Interaktivna karta</a><a href="#clusters">Žarišta</a><a href="#corr">Čimbenici</a><a href="#models">Model</a><a href="#seasons">Dvije sezone</a><a href="#return">Promjene krajolika</a><a href="#summary">Sažetak</a><a href="#methods">Metode</a><a href="https://cvamko.github.io/wildfire-atlas-dalmatia/" lang="en" style="margin-left:auto;font-weight:600">EN</a></nav>
+
+<header class="band" id="intro"><div class="wrap">
+<h1>Požari i promjene krajolika u Dalmaciji</h1>
+<p class="lede" style="max-width:none">Atlas prikazuje požare otvorenog prostora zabilježene u Šibensko-kninskoj i Splitsko-dalmatinskoj županiji tijekom požarnih sezona 2011. i 2013. Podaci o požarima povezani su s podacima o zemljišnom pokrovu, reljefu i stanovništvu za 72 općine. Prostorni obrasci požara utvrđeni u atlasu uspoređuju se s površinama opožarenima u razdoblju od 2006. do 2018., kartiranima na temelju satelitskih snimaka u europskoj bazi podataka o zemljišnom pokrovu CORINE.</p>
+<p class="lede" style="max-width:none">Atlas objedinjuje rezultate dvaju ranijih istraživanja ovog područja, autora Pavlek i suradnika (2016) i Jajtić i suradnika (2019). Pri tumačenju rezultata oslanja se i na istraživanje promjena krajolika i rizika od požara na području dinarskog krša, autora Tekić i suradnika (2024).</p>
+<p class="lede" style="max-width:none">U atlasu se dvije požarne sezone analiziraju zajedno: ukupan broj požara i ukupna opožarena površina prikazani su kao zbroj za obje godine, a gustoće požara i opožarenih površina kao godišnji prosjeci.</p>
+<div class="kpis" id="kpis"></div>
+<div class="intro">
+ <div>
+  <p class="lede2">Požari su jedan od najznačajnijih hazarda na Sredozemlju. Svakog ljeta ugrožavaju ljudske živote i imovinu, uništavaju šume, poljoprivredne kulture i stoku te opterećuju vatrogasne službe i nanose štetu turizmu. Za sobom ostavljaju erodirana tla i degradirane krajolike, a sve dulja i toplija sušna razdoblja te zarasle napuštene poljoprivredne površine otežavaju njihovo suzbijanje. Poznavanje prostornih i vremenskih obrazaca pojavljivanja požara, vrste vegetacije na kojoj nastaju te lokalnih čimbenika povezanih s njihovom učestalošću važno je za planiranje preventivnih mjera, upravljanje gorivim materijalom i učinkovito gašenje. Ovaj atlas istražuje navedene obrasce na području srednje Dalmacije, s posebnim naglaskom na zemljišni pokrov: na kojim vrstama zemljišnog pokrova požari najčešće nastaju, kakva su obilježja krajolika na područjima s najvećom učestalošću požara te kako se krajolik mijenja uslijed prirodnog zarastanja i djelovanja požara.</p>
+  <h3>Područje istraživanja</h3>
+  <p>Hrvatska je dio Sredozemlja, jednog od požarima najugroženijih prostora svijeta, a Dalmacija je njezin požarima najugroženiji dio. U nepovoljnim godinama opožarenost Dalmacije među najvećima je na Sredozemlju. Tako je 2011. godine udio površine zahvaćene velikim požarima u objema dalmatinskim županijama bio veći nego u Portugalu, Grčkoj ili Španjolskoj (EC JRC 2012). Uzroci takve izloženosti povezani su s procesima prisutnima na cijelom Sredozemlju: koncentracijom stanovništva i gospodarskih djelatnosti u obalnom pojasu, brzim razvojem turizma te iseljavanjem stanovništva iz pretežno poljoprivrednog zaleđa, u kojem napuštena polja i pašnjaci zarastaju u šikaru.</p>
+  <p>Područje istraživanja obuhvaća 72 općine na ukupnoj površini od <span id="iarea"></span> km². Obilježavaju ga tri izrazite prostorne cjeline: otoci, uski obalni pojas u kojem živi većina stanovništva te krško zaleđe sa zaravnima i poljima te Dinarskim gorjem. Otoke i obalu obilježava sredozemna klima sa suhim i vrućim ljetima, dok u većem dijelu zaleđa prevladava umjereno topla vlažna klima.</p>
+  <p>Na čitavom području istraživanja broj stanovnika smanjio se s <span id="ipop61"></span> (1961. god.) na <span id="ipop21"></span> (2021. god.). Istodobno je došlo do izrazite deagrarizacije. Udio poljoprivrednog stanovništva u Dalmaciji smanjio se sa 72 % u 1948. na 3 % u 1991. godini. U okolici Šibenika pašnjaci, koji su u 19. stoljeću zauzimali više od 80 % površine, danas zauzimaju približno četvrtinu površine. Njih su postupno zamijenile makija, šikara i borove šume (Tekić i dr. 2024). Danas travnjaci zauzimaju <span id="igrass"></span> % istraživanog područja, a bjelogorične šume <span id="idecid"></span> %. Makija i šikara, crnogorične šume te poljoprivredne površine zauzimaju svaka između 8 i 13 % površine.</p>
+  <h3>Podaci</h3>
+  <p><b>Požari:</b> evidencija požara DUZS-a, 519 požara većih od 0,5 ha u 2011. i 2013. <b>Intervjui:</b> 13 vatrogasaca i 7 poljoprivrednika. <b>Zemljišni pokrov:</b> karta staništa DGU-a. <b>Promjene zemljišnog pokrova:</b> CORINE, 2006.–2018. (EEA 2020). <b>Reljef, stanovništvo i klima:</b> digitalni model reljefa ASTER GDEM (NASA/METI 2009), popisi DZS-a 1961.–2021., meteorološka postaja Split-Marjan. <b>Nacionalni kontekst:</b> EFFIS. Puni nazivi i pojedinosti nalaze se u poglavlju Metode.</p>
+
+  <h3>Pristup</h3>
+  <p>Atlas polazi od zemljišnog pokrova: na kojem pokrovu požari nastaju, kakav krajolik obilježava područja s najviše požara te kako se krajolik mijenja zarastanjem napuštenog zemljišta i ponovnim požarima. Uz to analizira kad požari nastaju i kako su povezani s vremenskim prilikama, reljefom i demografskim promjenama. Kratka objašnjenja statističkih pojmova nalaze se u pojmovniku na kraju atlasa.</p>
+  <div class="aside">
+   <h3>Požar kod Milne</h3>
+   <p style="margin:0">Dana 14. srpnja 2011. u uvali Blaca na Braču izbio je požar. Potpomognut jakim vjetrom, širio se borovom šumom i makijom četiri dana i zahvatio oko 5600 ha, što ga čini jednim od najvećih požara u Hrvatskoj u posljednja tri desetljeća. Prikazan je na kartama, ali je izostavljen iz ostalih analiza.</p>
+   <p style="margin:8px 0 0;font-size:14px"><a href="https://earth.esa.int/eogateway/gallery/forest-fire-in-croatia-2011">Požar iz svemira: satelitska snimka Envisata, 15. srpnja 2011. (ESA)</a></p>
+  </div>
+ </div>
+ <div class="sheet">
+  <div class="fig" id="locmap"><svg role="img" aria-label="Karta područja istraživanja sa svim lokacijama požara"></svg></div>
+  <div class="legend" id="locleg"></div>
+ </div>
+</div>
+</div></header>
+
+<section class="band alt" id="when"><div class="wrap">
+<p class="kicker">Vremenska dinamika i veličina požara</p>
+<h2>Većina požara male je površine; najviše ih nastaje tijekom ljeta, a sekundarni maksimum javlja se krajem zime i u proljeće</h2>
+<div class="two">
+<div><h3>Veličina požara</h3><div class="fig" id="size" style="min-height:280px"><svg role="img" aria-label="Histogram veličine požara"></svg></div><p class="note" id="sizenote"></p><div class="wdtm"><b>Što to znači?</b> Većina požara zahvati malu površinu, ali nekoliko velikih uzrokuje najveći dio štete: na deset najvećih otpada više od polovice ukupne opožarene površine. Zato se dvije uzastopne sezone mogu bitno razlikovati.</div>
+<div class="explain" id="wxbox" style="margin-top:24px"></div></div>
+<div><h3>Požari i vremenske prilike po tjednima</h3><div class="fig" id="week" style="min-height:520px"><svg role="img" aria-label="Tjedni broj požara i vremenske prilike u 2011. i 2013."></svg></div>
+<div class="legend"><span><i style="background:var(--ember)"></i>Požari po tjednu</span><span><i class="ln" style="background:var(--ink)"></i>Srednja temperatura, Split</span><span><i style="background:var(--slate);opacity:.45"></i>Padaline, Split</span></div>
+<p class="note" id="weeknote"></p></div>
+</div>
+</div></section>
+
+<section class="band" id="landcover"><div class="wrap">
+<p class="kicker">Zemljišni pokrov na mjestu nastanka požara</p>
+<h2>Polovica svih požara nastaje na travnjacima; najveći su požari u crnogoričnoj šumi</h2>
+<p>Svaki je požar zabilježen prema mjestu na kojem je izbio. Zato tablica prikazuje zemljišni pokrov na mjestu izbijanja požara, prema karti staništa, a ne sve površine koje je požar zahvatio. Primjerice, ako požar izbije na travnjaku, a proširi se na borovu šumu, cijela se opožarena površina pripisuje travnjacima. Posljednji stupac prikazuje gustoću požara, odnosno broj požara na 100 km² godišnje, uzimajući u obzir površinu koju zauzima pojedina vrsta zemljišnog pokrova.</p>
+<div class="scroll"><table class="t stack" id="t3"></table></div>
+<p class="note" id="t3note"></p>
+<div class="wdtm"><b>Što to znači?</b> Travnjaci pokrivaju dvije petine područja, ali na njima nastaje polovica požara i gotovo dvije trećine opožarene površine. U crnogoričnim šumama požari nastaju rjeđe, ali su u prosjeku oko pet puta veći nego u bjelogoričnim šumama.</div>
+</div></section>
+
+<section class="band alt" id="explore"><div class="wrap">
+<p class="kicker">Prostorni raspored požara</p>
+<h2>Interaktivna karta</h2>
+<p>U nastavku se općine različite površine uspoređuju pomoću dviju mjera. <b>Gustoća požara</b> je broj požara na 100 km² godišnje. <b>Indeks opožarene površine (IOP; engl. <i>burned area index</i>, BAI)</b> je broj opožarenih hektara na 100 km² godišnje; jedan veliki požar može ga znatno povećati.</p>
+<p>Odaberite pokazatelj koji želite prikazati na karti. Postavite pokazivač na općinu ili je dodirnite za prikaz njezinih vrijednosti; okvir pokraj karte pokazuje imaju li općine s višom vrijednošću odabranog pokazatelja i više požara.</p>
+<div class="explorer">
+ <div class="sheet">
+  <div class="controls">
+   <select id="var" aria-label="Pokazatelj na karti"></select>
+   <label class="chk"><input type="checkbox" id="pts"> Točke požara</label>
+   <label class="chk"><input type="checkbox" id="clcl"> Opožareno i zaraslo zemljište (CORINE)</label>
+  </div>
+  <div class="fig" id="map"><svg role="img" aria-label="Kartogram općina"></svg></div>
+  <div class="legend" id="leg"></div>
+  <p class="note" id="mapnote" style="margin:6px 0 0"></p>
+ </div>
+ <div>
+  <div class="sheet info" id="info"><h3>Postavite pokazivač na općinu ili je dodirnite</h3><p class="note">Gustoća požara i IOP godišnji su prosjeci; brojevi požara zbrojeni su za obje sezone.</p></div>
+  <div class="sheet" style="margin-top:14px">
+   <div class="controls" style="margin-bottom:4px"><span class="note">U usporedbi s</span>
+    <button id="yFD" aria-pressed="false">Gustoća požara</button><button id="yBAI" aria-pressed="true">Opožarena površina (IOP)</button></div>
+   <div class="fig" id="sc" style="min-height:250px"><svg role="img" aria-label="Dijagram raspršenja prema ishodu"></svg></div>
+   <p id="interp" style="font-size:15px;margin:6px 0 4px"></p>
+   <p class="note" id="tau"></p>
+   <div class="fig" id="hist" style="min-height:110px"><svg role="img" aria-label="Histogram pokazatelja"></svg></div>
+  </div>
+ </div>
+</div>
+<h3 style="margin-top:30px">Tematske karte</h3>
+<p>Svaka se karta otvara u interaktivnoj karti iznad. Karte u postocima dijele istu ljestvicu pa se mogu izravno uspoređivati; legenda interaktivne karte navodi broj općina u svakom razredu.</p>
+<div class="plates" id="plategrid"></div>
+</div></section>
+
+<section class="band" id="clusters"><div class="wrap">
+<p class="kicker">Žarišta</p>
+<h2>Požari se koncentriraju u šibenskom zaleđu</h2>
+<div class="two">
+ <div>
+  <p>Žarište je prostorna jedinica s mnogo požara okružena susjednim jedinicama koje također imaju mnogo požara; hladna točka je obrnut slučaj. U ovom dijelu analize ispituje se postoji li prostorno grupiranje požara, a zatim gdje se javlja.</p>
+  <div class="scroll"><table class="t" id="tmoran"></table></div>
+  <p class="note">Moranov I: 0 znači da su požari raspršeni bez obrasca; što je vrijednost veća od 0, to su susjedna područja sličnija.</p>
+  <p id="lisatext" style="margin-top:14px"></p>
+  <h3 style="margin-top:18px">Po čemu se žarište razlikuje</h3>
+  <div class="scroll"><table class="t" id="tprof"></table></div>
+  <p class="note" id="proftext"></p>
+  <div class="wdtm"><b>Što to znači?</b> Na petini površine nastaje više od trećine požara, gotovo dvostruko više od očekivanog s obzirom na površinu. To je krajolik travnjaka i niskih krških zaravni: travnjaci pokrivaju oko dvije trećine žarišta naspram četvrtine na ostalom području, a većina njegove površine leži između 200 i 500 m.</div>
+ </div>
+ <div>
+  <h3>Žarišta i hladne točke</h3>
+  <div class="controls"><button class="cb" data-g="mFD" aria-pressed="true">Općine</button><button class="cb" data-g="mC" aria-pressed="false">Obje sezone ili jedna</button><button class="cb" data-g="gD" aria-pressed="false">Mreža 100 km²</button><button class="cb" data-g="gL" aria-pressed="false">Žarišta u mreži</button><button class="cb" data-g="gC" aria-pressed="false">Mreža: obje sezone ili jedna</button></div>
+  <div class="fig" id="grid" style="min-height:440px"><svg role="img" aria-label="Karta žarišta i hladnih točaka"></svg></div>
+  <div class="legend" id="gleg"></div>
+  <p class="note" id="gridtext"></p>
+ </div>
+</div>
+</div></section>
+
+<section class="band alt" id="corr"><div class="wrap">
+<p class="kicker">Čimbenici povezani s požarima</p>
+<h2>Veći udio travnjaka i zemljišta na srednjim nadmorskim visinama povezan je s više požara, a demografski pokazatelji nisu</h2>
+<p>Tablica za svaki čimbenik pokazuje imaju li općine s njegovom višom vrijednošću i više požara. Koeficijent (Kendallov τ) kreće se od −1 do +1: pozitivan znači da je viša vrijednost čimbenika povezana s više požara, negativan s manje, a 0 da veze nema. Koeficijenti od 0,2 do 0,3 uobičajeni su u istraživanjima krajolika. Stupac „Pouzdano?” ocjenjuje koliko je svaka veza pouzdana; kategorije su objašnjene ispod tablice.</p>
+<div class="scroll"><table class="t stack" id="tk"></table></div>
+<p class="note"></p>
+<div class="wdtm"><b>Što to znači?</b> Uzmite nasumce dvije općine: ona s više travnjaka ima i više požara otprilike šest puta od deset. To je stvarni trend, ali uz iznimke. Mješovita šuma pokazuje još jaču vezu, no to je zato što je zastupljena uglavnom u požarima ugroženom šibenskom području, a ne zato što sama pridonosi većem broju požara. Broj stanovnika, njihova dob ili udio poljoprivrednog stanovništva sami po sebi nisu povezani s brojem požara.</div>
+</div></section>
+
+<section class="band" id="models"><div class="wrap">
+<p class="kicker">Zajednički utjecaj čimbenika</p>
+<h2>Travnjaci i makija najviše povećavaju učestalost požara, a porast broja stanovnika tek neznatno</h2>
+<div class="two">
+ <div>
+  <p>Tablica iznad promatra svaki čimbenik zasebno. Regresijski model broja požara razmatra ih istodobno i procjenjuje očekivani broj požara u svakoj općini s obzirom na njezinu površinu. Svaka točka pokazuje kako se učestalost požara mijenja kad vrijednost čimbenika poraste za jednu standardnu devijaciju, uz nepromijenjene ostale čimbenike: 1 znači bez promjene, 1,5 znači 50 % više požara. Linija oko točke prikazuje interval pouzdanosti; ako obuhvaća 1, učinak nije pouzdan.</p>
+  <div class="fig" id="irr" style="min-height:400px"><svg role="img" aria-label="Grafikon promjene učestalosti požara po čimbenicima"></svg></div>
+  <div class="legend" id="irrleg"></div>
+  <p class="note" id="nbnote"></p>
+  <div class="wdtm"><b>Što to znači?</b> Kad se čimbenici promatraju zasebno, neke veze ostaju skrivene. Makija raste uglavnom na niskoj obali i otocima, gdje su požari inače rjeđi, pa se sama po sebi čini nevažnom za pojavu požara. No u usporedbi s općinama sličnima po količini travnjaka, nadmorskoj visini i broju stanovnika, mjesta s više makije imaju oko 40 % više požara. Slično vrijedi za porast broja stanovnika, ali je učinak slab: među sličnim općinama one u kojima je broj stanovnika od 1961. porastao imaju nešto više požara. Općina u Šibensko-kninskoj županiji ima oko dvostruko više požara od slične općine u Splitsko-dalmatinskoj, iz razloga koje dostupni podaci ne obuhvaćaju.</div>
+ </div>
+ <div>
+  <h3>Više ili manje požara od očekivanog</h3>
+  <div class="explain" id="residtext"></div>
+  <div class="wdtm"><b>Što to znači?</b> Model se može shvatiti kao prognoza: na temelju zemljišnog pokrova, reljefa, stanovništva i površine procjenjuje koliko bi požara svaka općina trebala imati. Većina općina imala je približno očekivan broj požara. Vodice se izdvajaju s tri puta više požara od očekivanog, pa ondje nešto što podaci ne mjere povećava broj požara. Omiš, s otprilike dvostruko više, možda je sličan slučaj. Drugdje su razlike dovoljno male da mogu biti slučajne, s obzirom na to da su dostupni podaci za samo dvije sezone.</div>
+ </div>
+</div>
+<div class="explain cols" id="r2text"></div>
+<div class="wdtm"><b>Što to znači?</b> Otprilike četvrtina razlika u broju požara među općinama može se objasniti zemljišnim pokrovom, reljefom i stanovništvom, a uz pripadnost županiji otprilike trećina. Preostale dvije trećine posljedica su čimbenika kojih nema u podacima, primjerice tko izaziva požare i zašto.</div>
+</div></section>
+
+<section class="band alt" id="seasons"><div class="wrap">
+<details class="check" id="seasoncheck">
+<summary><span class="kicker" style="display:block">Provjera objedinjavanja sezona</span><span class="h">Obje sezone upućuju na iste prostore i isti zemljišni pokrov</span><span class="sub">Atlas objedinjuje 2011. i 2013. kako jedna neuobičajena sezona, primjerice iznimno suho proljeće ili jedan vrlo velik požar, ne bi iskrivila rezultate. Dulji vremenski niz bio bi još pouzdaniji. Ova provjera analizira dvije sezone zasebno: iste općine, isti zemljišni pokrov i isti čimbenici prate požare u obje.</span><span class="wdtm" style="display:block;margin:10px 0 8px"><b>Što to znači?</b> Prostori s mnogo požara 2011. uglavnom su isti oni koji su imali mnogo požara 2013., pa obrazac nije posljedica obilježja jedne godine.</span><span class="sub"><u>Prikaži provjeru</u></span></summary>
+<div class="body">
+<div class="two">
+ <div>
+  <p id="yrtext"></p>
+  <div class="scroll"><table class="t" id="tcounty"></table></div>
+  <h3 style="margin-top:22px">Općine s najviše požara</h3>
+  <div class="scroll"><table class="t" id="ttop"></table></div>
+ </div>
+ <div>
+  <h3>Udio požara prema zemljišnom pokrovu na mjestu požara</h3>
+  <div class="rows" id="lcshare"></div>
+  <div class="legend"><span><i style="background:var(--ember)"></i>2011.</span><span><i style="background:var(--slate)"></i>2013.</span></div>
+  <p class="note" id="chitext" style="margin-top:8px"></p>
+ </div>
+</div>
+<div class="two" style="margin-top:28px">
+ <div>
+  <h3>Veze s gustoćom požara u svakoj sezoni</h3>
+  <div class="scroll"><table class="t" id="tkseason"></table></div>
+  <p class="note">Kendallov τ za svaku sezonu posebno; točka označava p &lt; 0,05. Smjer glavnih veza isti je u obje sezone.</p>
+ </div>
+ <div>
+  <h3>Model broja požara za svaku sezonu</h3>
+  <div class="fig" id="irr2" style="min-height:380px"><svg role="img" aria-label="Učinci u modelu broja požara za svaku sezonu"></svg></div>
+  <div class="legend" id="irr2leg"></div>
+  <p class="note" id="nbnote2"></p>
+ </div>
+</div>
+</div>
+</details>
+</div></section>
+
+<section class="band" id="return"><div class="wrap">
+<p class="kicker">Požari i promjene krajolika, 2006.–2018.</p>
+<h2>Općine s više požara 2011. i 2013. imale su veće opožarene površine i kasnije</h2>
+<p id="rettext1"></p>
+<div class="wdtm"><b>Što to znači?</b> Požarima ugroženi prostori zadržavaju to obilježje: općine s većim opožarenim površinama 2011. i 2013. uglavnom su imale veće opožarene površine i sljedećih godina. Raniji su požari stoga koristan, iako grub, pokazatelj gdje se požari mogu očekivati, ali ne i točnog mjesta sljedećeg požara.</div>
+<div class="explorer" style="margin-top:14px">
+ <div class="sheet">
+  <div class="fig" id="retmap"><svg role="img" aria-label="Karta zemljišta opožarenog od 2006. do 2018. preko žarišta požara iz 2011. i 2013."></svg></div>
+  <div class="legend" id="retleg"></div>
+  <p class="note" style="margin:6px 0 0">Poligoni prikazuju opožarene površine prema CORINE: površine koje su pri jednom snimanju bile pod vegetacijom, a pri sljedećem opožarene. Obojene su općine koje su bile žarišta gustoće požara 2011. i 2013.</p>
+ </div>
+ <div>
+  <h3>Veze s opožarenim zemljištem 2012.–2018.</h3>
+  <div class="scroll"><table class="t" id="tret"></table></div>
+  <p class="note" id="retnote" style="margin-top:6px"></p>
+  <h3 style="margin-top:20px">Zemljišni pokrov opožarenih površina prije požara</h3>
+  <div class="rows" id="retfrom"></div>
+  <p class="note">Zemljišni pokrov prije požara, hektari opožareni od 2012. do 2018. Izvor: CORINE (EEA 2020).</p>
+ </div>
+</div>
+<div class="two" style="margin-top:24px;align-items:start">
+ <p id="rettext2" style="margin:0"></p>
+ <div class="aside" id="kistbox" style="margin-top:0"></div>
+</div>
+<div class="sheet" style="margin-top:24px">
+ <h3 style="margin:4px 0 14px">Dva suprotna procesa: zarastanje i požari</h3>
+ <div class="two" style="gap:16px 36px;align-items:start">
+  <p id="flowtext" style="max-width:none;margin:0"></p>
+  <p id="flowsupport" class="proof"></p>
+ </div>
+ <div class="flowfig">
+  <div class="flow" id="flow" role="img" aria-label="Dijagram tokova između travnjaka, šikare i šume"></div>
+  <p class="note" id="flownote" style="max-width:none;margin:4px 0 0"></p>
+  <div class="wdtm" style="margin-bottom:0"><b>Što to znači?</b> Dva procesa djeluju u zaleđu u suprotnim smjerovima. Napuštanjem poljoprivrednog zemljišta travnjaci zarastaju u šikaru i šumu, pa se nakuplja gorivi materijal; požari dio tih površina vraćaju u travnjake, pokrov na kojem nastaje većina požara. U oba slučaja prostor ostaje ugrožen požarima, što bi moglo objasniti zašto se požari ponavljaju u istim općinama.</div>
+ </div>
+</div>
+<div class="explain cols" id="misses"></div>
+</div></section>
+
+<section class="band alt" id="summary"><div class="wrap">
+<h2>Sažetak</h2>
+<ol class="summary" id="sumlist"></ol>
+</div></section>
+
+<section class="band" id="methods"><div class="wrap">
+<h2>Metode, napomene o podacima i pojmovnik</h2>
+<div class="two">
+<div>
+<p><b>Izvori podataka.</b> Požari: evidencija Državne uprave za zaštitu i spašavanje (DUZS) za požare veće od 0,5 ha, koju su georeferencirali Jajtić i dr. (2019) za 2011. i Pavlek i dr. (2016) za 2013.; točke su zbrojene po općinama i u mreži 10 × 10 km. Intervjui: polustrukturirani intervjui s 13 vatrogasaca i 7 poljoprivrednika iz obiju županija (Jajtić i dr. 2019), korišteni za tumačenje obrazaca. Zemljišni pokrov: karta staništa Državne geodetske uprave (DGU). Nadmorska visina: digitalni model reljefa ASTER GDEM, verzija 2 (NASA/METI 2009). Stanovništvo i poljoprivreda: popisi stanovništva 1961., 2001., 2011. i 2021. Državnog zavoda za statistiku (DZS), s pokazateljima prema Pavlek i dr. (2016) i Jajtić i dr. (2019). Klimatski podaci: meteorološka postaja Split-Marjan. Promjene zemljišnog pokrova: slojevi promjena CORINE Land Cover 2006.–2012. i 2012.–2018. (Copernicus Land Monitoring Service). Nacionalna usporedba: godišnja izvješća Europskog informacijskog sustava za šumske požare (EFFIS) za 2011. i 2013., koji sa satelitskih snimaka kartira požare od 40 ha i veće; stope na 100 km² koriste kopnene površine država, a stopa za područje istraživanja požare iz evidencije od 40 ha i veće.</p>
+<p><b>Jedinice i mjere.</b> 72 općine i grada, najmanje jedinice s popisnim podacima (u atlasu se zajedno nazivaju općinama); Split, Solin i Podstrana nisu dio područja istraživanja. Površine su izračunate iz poligona granica. Gustoća požara = požari / površina × 100 godišnje; IOP = opožareni hektari / površina × 100 godišnje; obje su prosjeci sezona 2011. i 2013. Jedan požar iz 2011. (32 ha, Zmijavci) nema lokaciju: ubrojen je u svoju općinu i u grafikon veličine požara (519 požara), ali ne i na kartama točaka, u mreži ni u zemljišnom pokrovu požara (518). Mreža 10 × 10 km izostavlja i deset požara u obalnim ćelijama s manje od 10 km² kopna (508). Tjedni niz za 2013. potječe iz evidencije požara u projektnoj tablici i obuhvaća sve evidentirane požare, uključujući neke manje od 0,5 ha (285).</p>
+<p><b>Objedinjavanje sezona.</b> Svaka pojedina požarna sezona može biti neuobičajena: suho proljeće, toplinski val ili jedan iznimni požar mogu je obilježiti. Objedinjavanje dviju sezona udvostručuje broj požara iza svake općinske vrijednosti i sprječava da rezultati počivaju na događajima koji se dogode jedne godine, a druge ne. Nedostatak je što se pritom izglađuju razlike među sezonama, pa ih tjedni grafikon, karte postojanosti žarišta, sezonski stupci u tablici korelacija i model za svaku sezonu prikazuju zasebno. Te provjere upućuju na iste čimbenike u obje sezone.</p>
+<p><b>Požar kod Milne.</b> Evidencija požara cijelu opožarenu površinu pripisuje općini u kojoj je požar evidentiran. Požar kod Milne proširio se na Nerežišća, Milnu i Sutivan, ali svih 5604 ha pripisano je Milni, općini od 36 km², i to je 29 % ukupne opožarene površine u obje sezone. Zato je prikazan na kartama, ali izostavljen iz svih statistika opožarene površine i iz modela.</p>
+<p><b>Zemljišni pokrov.</b> Općinski udjeli i zemljišni pokrov svakog požara potječu s karte staništa DGU-a, a kodovi staništa (NKS) grupirani su ovako: travnjaci C, makija i šikara D, crnogorična šuma E.7.4, E.8.1, E.8.2 i E.9.2, bjelogorična šuma E.3–E.4 i E.9.3, poljoprivredno zemljište I (osim I.8). Mješovita šuma nije zaseban razred u sloju staništa; njezini općinski udjeli potječu iz izvornog skupa podataka o zemljišnom pokrovu.</p>
+<p><b>Promjene zemljišnog pokrova.</b> Slojevi promjena CORINE Land Cover 2006.–2012. i 2012.–2018. (inačica 2020_20u1, Europska agencija za okoliš), izrezani na 72 općine. Promjene su grupirane prema CORINE kodovima: <i>opožareno</i> je svaka promjena u opožarena područja (334); <i>obnova vegetacije nakon požara</i> svaka promjena iz njih; <i>zarastanje</i> je pretvaranje poljoprivrednog zemljišta u prirodnu vegetaciju te travnjaka, makije, područja s oskudnom vegetacijom ili sukcesije šume u gušću šikaru ili šumu. Udjeli su hektari kao postotak površine općine. Veze su Kendallov τ među općinama, bez Milne u vezama s opožarenom površinom. Karte prikazuju poligone od 1 ha i veće nakon izrezivanja, blago pojednostavnjene; statistike koriste sve. CORINE kartira promjene od 5 ha i veće i samo između godina snimanja, pa nije evidencija požara: travnjaci i šikara koji izgore i ozelene između dvaju snimanja ne pojavljuju se.</p>
+
+</div>
+<div>
+<p><b>Prostorna statistika.</b> Susjedi su općine (ili ćelije mreže) koje dijele granicu; otoci su povezani s najbližim susjedom. Žarišta i hladne točke značajni su uz p &lt; 0,05 na temelju 9999 nasumičnih permutacija. Mreža 10 × 10 km zadržava ćelije s najmanje 10 km² kopna. Razlika u zemljišnom pokrovu na mjestu nastanka požara između dviju sezona testirana je χ² testom, a razlike između općina žarišta i ostalih (tablica „Po čemu se žarište razlikuje” i udio opožarenog zemljišta 2012.–2018.) Mann–Whitneyjevim testom; „jasna razlika” znači p < 0,05.</p>
+<p><b>Model broja požara.</b> Negativna binomna regresija broja požara, s površinom općine kao članom izloženosti i standardiziranim varijablama. Model za obje sezone objedinjuje 144 opažanja općina po sezonama s članom za 2013. i uzima u obzir ponovljena mjerenja iste općine. Ima li općina značajno više ili manje požara od očekivanog, testirano je simulacijom 20 000 parova sezona iz procijenjenog modela, uz korekciju za testiranje 72 općine (Benjamini–Hochberg).</p>
+<p><b>Stanovništvo.</b> Popisi stanovništva 1961., 2001., 2011. i 2021. (Državni zavod za statistiku). Promjena broja stanovnika je stanovništvo 2011. kao postotna promjena u odnosu na 1961.; udjeli poljoprivrednog stanovništva odnose se na ukupno stanovništvo; Vrgorac nema vrijednost aktivnog poljoprivrednog stanovništva za 1961.</p>
+<p><b>Klimatski podaci.</b> Tjedna srednja temperatura i oborina na postaji Split-Marjan. Podaci za 2013. potječu iz projektne tablice, čije se vrijednosti podudaraju sa zapisima postaje za 2013. (975 mm oborine tijekom godine); 2011. sastavljena je iz dnevnih zapisa postaje (579 mm). Višegodišnji mjesečni prosjeci na Split-Marjanu iznose oko 67 mm za veljaču, 63 mm za ožujak i 63 mm za travanj. Dnevni zapisi: <a href="https://en.tutiempo.net/climate/2011/ws-144450.html">Tutiempo, Split-Marjan</a>. Za mjerenje oborine u tjednima prije svakog tjedna dodano je 13 tjedana prije svake sezone (listopad–prosinac 2010. i 2012.) iz istih dnevnih zapisa. Tjedni brojevi požara modelirani su negativnom binomnom regresijom prema temperaturi i oborini u tjednu te prema oborini zbrojenoj u prethodnih 1 do 12 tjedana; objašnjeni udio je objašnjena devijanca. Četiri tjedna dala su najbolju prilagodbu (najniži AIC); učinak oborine u prethodna četiri tjedna održava se i kad se uzme u obzir doba godine, a njegov 95-postotni raspon (×1,35 do ×1,75 za 21 mm umjesto 56 mm, najsušu četvrtinu četverotjednih razdoblja naspram uobičajenog) uzima u obzir slično vrijeme u uzastopnim tjednima.</p>
+<dl class="gl">
+ <dt>Gustoća požara</dt><dd>Broj požara na 100 km² godišnje, prosjek dviju sezona.</dd>
+ <dt>IOP</dt><dd>Indeks opožarene površine: opožareni hektari na 100 km² godišnje, prosjek dviju sezona.</dd>
+ <dt>Kendallov τ</dt><dd>Koliko dosljedno dvije mjere zajedno rastu i padaju među općinama: +1 uvijek zajedno, −1 uvijek suprotno, 0 nema veze. Radi s rangovima, pa nekoliko krajnjih vrijednosti ne može prevladati.</dd>
+ <dt>p i „pouzdano”</dt><dd>p je vjerojatnost da se ovako jaka veza pojavi i kad je zapravo nema; ispod 0,05 uobičajen je prag. Kad se istodobno testira 21 čimbenik, neki će ga proći slučajno, pa „pouzdano” primjenjuje strožu inačicu testa (Benjamini–Hochberg).</dd>
+ <dt>Moranov I</dt><dd>Imaju li susjedna područja slične vrijednosti. Pozitivan i značajan znači da se požari prostorno grupiraju.</dd>
+ <dt>Žarišta i hladne točke</dt><dd>Lokalni Moranov I. Žarište (visoko-visoko) ima mnogo požara, kao i njegovi susjedi; hladna točka (nisko-nisko) obrnut je slučaj; visoko-nisko i nisko-visoko su područja različita od svojih susjeda.</dd>
+ <dt>Promjena učestalosti požara</dt><dd>Naziva se i omjer stopa incidencije: faktor kojim se mijenja očekivani broj požara kad jedan čimbenik poraste za jednu standardnu devijaciju, a ostali ostanu isti.</dd>
+ <dt>Standardna devijacija</dt><dd>Uobičajena raspršenost neke mjere među općinama; njome se varijable mjerene u različitim jedinicama svode na usporedivu ljestvicu.</dd>
+ <dt>Rezidual</dt><dd>Razlika između broja požara koji je općina stvarno imala i broja koji model očekuje, skalirana tako da se vrijednosti izvan ±2 ističu.</dd>
+ <dt>AIC</dt><dd>Mjera za usporedbu modela koja nagrađuje dobru prilagodbu i kažnjava dodatne varijable. Niže je bolje; pad veći od otprilike 2 znači stvarno poboljšanje.</dd>
+</dl>
+</div>
+</div>
+<h3 style="margin-top:24px">Literatura</h3>
+<ol class="refs"><li id="ref-1">Pavlek, K., Bišćević, F., Furčić, P., Grđan, A., Gugić, V., Malešić, N., Moharić, P., Vragović, V., Fuerst-Bjeliš, B. i Cvitanović, M. (2016): Spatial patterns and drivers of fire occurrence in a Mediterranean environment: a case study of southern Croatia. Geografisk Tidsskrift – Danish Journal of Geography 117 (1), 22–35. <a href="https://doi.org/10.1080/00167223.2016.1266272">doi:10.1080/00167223.2016.1266272</a></li><li id="ref-2">Jajtić, K., Galijan, V., Žafran, I. i Cvitanović, M. (2019): Analysing wildfire occurrence through a mixed-method approach: a case study from the Croatian Mediterranean. Erdkunde 73 (4), 323–341. <a href="https://doi.org/10.3112/erdkunde.2019.04.05">doi:10.3112/erdkunde.2019.04.05</a></li><li id="ref-3">Tekić, I., Fuerst-Bjeliš, B., Durbešić, A., Radeljak Kaufmann, P. i dr. (2024): Landscape change and fire risk in the Croatian Dinaric Karst: looking back and moving forward. U: Environmental Histories of the Dinaric Karst. Environmental History 17. Springer, Cham, 109–139. <a href="https://doi.org/10.1007/978-3-031-56089-7_5">doi:10.1007/978-3-031-56089-7_5</a></li><li id="ref-4">Europska komisija, Zajednički istraživački centar (2012, 2014): Forest Fires in Europe, Middle East and North Africa 2011; … 2013. Godišnja izvješća EFFIS-a. <a href="https://publications.jrc.ec.europa.eu/repository/bitstream/JRC74152/firereport2011_final_online.pdf">Izvješće za 2011.</a>, <a href="https://data.effis.emergency.copernicus.eu/effis/reports-and-publications/annual-fire-reports/FireReport2013_final2pdf_2.pdf">izvješće za 2013.</a></li><li id="ref-5">Europska agencija za okoliš (2020): CORINE Land Cover change 2006–2012 and 2012–2018, vector version 2020_20u1. Copernicus Land Monitoring Service. <a href="https://land.copernicus.eu/en/products/corine-land-cover">land.copernicus.eu</a></li><li id="ref-6">NASA/METI/AIST/Japan Spacesystems i U.S./Japan ASTER Science Team (2009): ASTER Global Digital Elevation Model V002. NASA EOSDIS Land Processes DAAC. <a href="https://doi.org/10.5067/ASTER/ASTGTM.002">doi:10.5067/ASTER/ASTGTM.002</a></li></ol>
+</div></section>
+<div id="tip" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,d=1)=>{if(v==null||isNaN(v))return'–';let x=+v;if(Math.abs(x)<0.5*10**-d)x=0;return x.toLocaleString('hr-HR',{maximumFractionDigits:d,minimumFractionDigits:d})};
+const fp=p=>p<0.001?'< 0,001':(+p).toFixed(3).replace('.',',');
+const pp=p=>p<0.001?'p < 0,001':'p = '+fp(p);
+const CN={'Šibenik-Knin':'Šibensko-kninska','Split-Dalmatia':'Splitsko-dalmatinska'};
+const TRD={'Elevation < 200 m':'Nadmorska visina < 200 m','Elevation 200–500 m':'Nadmorska visina 200–500 m','Elevation 500–1000 m':'Nadmorska visina 500–1000 m','Elevation > 1000 m':'Nadmorska visina > 1000 m','Agricultural land':'Poljoprivredno zemljište','Grassland':'Travnjaci','Maquis and scrub':'Makija i šikara','Coniferous forest':'Crnogorična šuma','Deciduous forest':'Bjelogorična šuma','Mixed forest':'Mješovita šuma','Population change 1961–2011':'Promjena broja stanovnika 1961.–2011.','Population density 2011':'Gustoća naseljenosti 2011.','Ageing index 2011':'Indeks starenja 2011.','Ageing index change 1961–2011':'Promjena indeksa starenja 1961.–2011.','Agricultural population 1961 (%)':'Poljoprivredno stanovništvo 1961. (%)','Agricultural population 2001 (%)':'Poljoprivredno stanovništvo 2001. (%)','Active agric. population 1961 (%)':'Aktivno poljopr. stanovništvo 1961. (%)','Active agric. population 2001 (%)':'Aktivno poljopr. stanovništvo 2001. (%)','Change in agric. population share':'Promjena udjela poljopr. stanovništva','Unused land':'Neiskorišteno zemljište','Tourist nights index':'Indeks turističkih noćenja','Elevation':'Nadmorska visina','Land cover':'Zemljišni pokrov','Population':'Stanovništvo','Grassland (%)':'Travnjaci (%)','Elevation 200–500 m (%)':'Nadmorska visina 200–500 m (%)','Elevation 500–1000 m (%)':'Nadmorska visina 500–1000 m (%)','Deciduous forest (%)':'Bjelogorična šuma (%)','Maquis and scrub (%)':'Makija i šikara (%)','Population change 1961–2011 (%)':'Promjena broja stanovnika 1961.–2011. (%)','Transitional woodland-shrub':'Sukcesija šume (prijelazno područje šume i grmlja)','Broadleaved forest':'Bjelogorična šuma','Maquis':'Sklerofilna vegetacija (makija)','Population 2011':'Stanovništvo 2011.','Municipal area':'Površina općine','Population 1961':'Stanovništvo 1961.'};
+const tr=s=>TRD[s]||s;
+const DATA_URL=window.ATLAS_DATA||'data/atlas.json';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const VARS=[
+ ['Požari','FD','Gustoća požara','požara / 100 km² / god.','fire',2],['Požari','BAI','Indeks opožarene površine','ha / 100 km² / god.','fire',0],['Požari','fires','Broj požara','požara','fire',0],
+ ['Požari','lisa_FD','Žarišta i hladne točke','','lisa'],['Požari','lisa_BAI','Žarišta i hladne točke opožarene površine','','lisa'],['Požari','lisa_cons','Žarišta u obje sezone ili jednoj','','cons'],['Požari','nb_resid','Više ili manje požara od očekivanog','rezidual','div',2],
+ ['Zemljišni pokrov','lc_grass','Travnjaci','% površine','veg',1],['Zemljišni pokrov','lc_maquis','Makija i šikara','% površine','veg',1],['Zemljišni pokrov','lc_conif','Crnogorična šuma','% površine','veg',1],['Zemljišni pokrov','lc_decid','Bjelogorična šuma','% površine','veg',1],['Zemljišni pokrov','lc_mixed','Mješovita šuma','% površine','veg',2],['Zemljišni pokrov','lc_agri','Poljoprivredno zemljište','% površine','veg',1],
+ ['Nadmorska visina','el_lt200','Ispod 200 m','% površine','elev',1],['Nadmorska visina','el_200_500','200–500 m','% površine','elev',1],['Nadmorska visina','el_500_1000','500–1000 m','% površine','elev',1],['Nadmorska visina','el_gt1000','Iznad 1000 m','% površine','elev',1],
+ ['Stanovništvo','pop_chg_pct','Promjena broja stanovnika 1961.–2011.','%','div',1],['Stanovništvo','dens11','Gustoća naseljenosti 2011.','st. / km²','pop',0],['Stanovništvo','ageing11','Indeks starenja 2011.','','pop',0],['Stanovništvo','agri61_pct','Poljoprivredno stanovništvo 1961.','% stanovništva','pop',1],['Stanovništvo','agri01_pct','Poljoprivredno stanovništvo 2001.','% stanovništva','pop',1],['Stanovništvo','actagri01_pct','Aktivno poljopr. stanovništvo 2001.','% stanovništva','pop',1],['Stanovništvo','unused_pct','Neiskorišteno zemljište','%','pop',1],['Stanovništvo','tourist','Indeks turističkih noćenja','','pop',0],
+ ['Promjene 2006.–2018. (CORINE)','clc_b1218','Opožareno zemljište 2012.–2018.','% površine','fire',1],['Promjene 2006.–2018. (CORINE)','clc_b0612','Opožareno zemljište 2006.–2012.','% površine','fire',1],['Promjene 2006.–2018. (CORINE)','clc_over','Zaraslo zemljište 2006.–2018.','% površine','veg',1]];
+const META=Object.fromEntries(VARS.map(v=>[v[1],{key:v[1],label:v[2],unit:v[3],kind:v[4],dp:v[5]??1}]));
+const PLATES=[['FD','Gustoća požara','Požari na 100 km² godišnje'],['BAI','Indeks opožarene površine','Hektari na 100 km² godišnje'],['lisa_FD','Žarišta i hladne točke','Općine'],['lisa_cons','Žarišta: obje sezone ili jedna','Postojanost'],['lc_grass','Travnjaci','39 % površine'],['lc_maquis','Makija i šikara','Obala i otoci'],['lc_conif','Crnogorična šuma','Bor na otocima'],['lc_mixed','Mješovita šuma','0,8 % površine'],['el_200_500','Nadmorska visina 200–500 m','Krške zaravni'],['pop_chg_pct','Promjena broja stanovnika 1961.–2011.','Obala je rasla, zaleđe se praznilo'],['agri01_pct','Poljoprivredno stanovništvo 2001.','Udio u stanovništvu'],['nb_resid','Više ili manje požara od očekivanog','Crveno: više nego što model predviđa'],['clc_b1218','Opožareno zemljište 2012.–2018.','CORINE: gdje se požar vratio'],['clc_over','Zaraslo zemljište 2006.–2018.','CORINE: polja i šikara zarastaju']];
+const LISA={'High-High':'#b91c1c','Low-Low':'#2563eb','High-Low':'#fca5a5','Low-High':'#93c5fd','Not significant':null};
+const LL={'High-High':'Žarište','Low-Low':'Hladna točka','High-Low':'Visoko među niskima','Low-High':'Nisko među visokima','Not significant':'Bez obrasca'};
+const CONS={'High-High both seasons':'#7f1d1d','High-High one season':'#f87171','Low-Low both seasons':'#1e3a8a','Low-Low one season':'#93c5fd','Mixed':'#a78bfa','Not significant':null};
+const CL={'High-High both seasons':'Žarište u obje sezone','High-High one season':'Žarište u jednoj sezoni','Low-Low both seasons':'Hladna točka u obje sezone','Low-Low one season':'Hladna točka u jednoj sezoni','Mixed':'Žarište u jednoj, hladna točka u drugoj','Not significant':'Bez obrasca'};
+let D,R,FC,BG,BRK,PTS,GRID,CLC=[],state={clc:false,v:'FD',y:'BAI',pin:null,pts:false,g:'mFD',m:'pool'};
+const tip=document.getElementById('tip');
+const proj=(W,H,pad=4)=>d3.geoTransverseMercator().rotate([-16.5,0]).fitExtent([[pad,pad],[W-pad,H-pad]],FC);
+const base=(path,W,H)=>`<rect width="${W}" height="${H}" fill="${css('--sea')}"/>`+BG.map(g=>`<path d="${path(g)}" fill="${css('--bgland')}" stroke="${css('--mute')}" stroke-opacity=".35" stroke-width=".5"/>`).join('');
+function scheme(m){return {fire:d3.interpolateYlOrRd,veg:d3.interpolateYlGn,elev:d3.interpolateYlOrBr,pop:d3.interpolateBlues}[m.kind]}
+function classer(m){
+ const rows=D.filter(r=>!(m.key==='BAI'&&r.milna));
+ if(m.kind==='lisa'||m.kind==='cons'){const P=m.kind==='lisa'?LISA:CONS,N=m.kind==='lisa'?LL:CL;const cnt=d3.rollup(D,g=>g.length,r=>r[m.key]);return {col:r=>P[r[m.key]]||css('--zero'),name:v=>N[v]||v,leg:Object.entries(P).map(([k,c])=>[c||css('--zero'),N[k],cnt.get(k)||0])};}
+ const b=BRK[m.key],br=b.br,fmt=x=>f(x,Math.abs(x)<10&&x%1?1:0);
+ if(b.t==='div'){const cols=['#2166ac','#67a9cf','#d1e5f0','#fddbc7','#ef8a62','#b2182b','#67001f'].slice(0,br.length+1);const sc=d3.scaleThreshold().domain(br).range(cols);
+  const labs=cols.map((c,i)=>i==0?'< '+fmt(br[0]):i==cols.length-1?'> '+fmt(br[i-1]):fmt(br[i-1])+' do '+fmt(br[i]));
+  return {col:r=>r[m.key]==null?css('--zero'):sc(r[m.key]),leg:cols.map((c,i)=>[c,labs[i],rows.filter(r=>r[m.key]!=null&&sc(r[m.key])===c).length])};}
+ const k=br.length+1,cols=d3.range(k).map(i=>scheme(m)(.12+.83*i/(k-1))),sc=d3.scaleThreshold().domain(br).range(cols),zc=b.t!=='plain';
+ const cls=r=>{const v=r[m.key];if(v==null)return null;if(zc&&(b.t==='pct'?v<0.005:v===0))return 'z';return sc(v)};
+ const leg=[];if(zc)leg.push([css('--zero'),'Nema',D.filter(r=>cls(r)==='z').length]);
+ cols.forEach((c,i)=>leg.push([c,i==0?(zc?'> 0 – ':'< ')+fmt(br[0]):i==k-1?'> '+fmt(br[k-2]):fmt(br[i-1])+' – '+fmt(br[i]),D.filter(r=>cls(r)===c).length]));
+ return {col:r=>{const c=cls(r);return c==null||c==='z'?css('--zero'):c},leg};}
+const fmtv=(m,v)=>m.kind==='lisa'?(LL[v]||'–'):m.kind==='cons'?(CL[v]||'–'):f(v,m.dp)+(m.unit&&m.kind!=='div'?' '+m.unit:'');
+const CLCSTY=()=>({b0:[css('--b0'),'Opožareno 2006.–2012.'],b1:[css('--ember'),'Opožareno 2012.–2018.'],r1:[css('--rg'),'Obnova vegetacije nakon požara, 2012.–2018.'],o:[css('--olive'),'Zaraslo 2006.–2018.']});
+const clcKey=c=>c.t==='b'?'b'+c.p:c.t==='r'?'r1':'o';
+function clcSvg(path,keys,edge){const S=CLCSTY();return CLC.filter(c=>keys.includes(clcKey(c))).map(c=>{const col=S[clcKey(c)][0];return `<path d="${path(c.g)}" fill="${col}" fill-opacity=".9" stroke="${edge||col}" stroke-width="${edge?.6:.7}" pointer-events="none"/>`}).join('')}
+function sbar(pr,H){const lat=43.5,lon=16.4,px=km=>pr([lon+km/(111.32*Math.cos(lat*Math.PI/180)),lat])[0]-pr([lon,lat])[0];
+ const k=[10,20,50].find(k=>px(k)>=45)||50,len=px(k),bx=12,by=H-14;
+ return `<g pointer-events="none"><line x1="${bx}" x2="${bx+len}" y1="${by}" y2="${by}" stroke="${css('--ink')}" stroke-width="2"/><line x1="${bx}" x2="${bx}" y1="${by-4}" y2="${by+2}" stroke="${css('--ink')}" stroke-width="1.5"/><line x1="${bx+len}" x2="${bx+len}" y1="${by-4}" y2="${by+2}" stroke="${css('--ink')}" stroke-width="1.5"/><text x="${bx}" y="${by-7}" font-size="11" fill="${css('--ink')}" paint-order="stroke" stroke="${css('--sea')}" stroke-width="3">${k} km</text></g>`}
+function drawMap(el,key,small){
+ const svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+ const m=META[key],C=classer(m),pr=proj(W,H),path=d3.geoPath(pr);
+ let s=base(path,W,H)+FC.features.map((ft,i)=>`<path class="m" data-i="${i}" d="${path(ft)}" fill="${C.col(D[i])}" stroke="${css('--panel')}" stroke-width="${small?0.4:0.8}"${!small&&state.pin===i?' style="stroke:'+css('--ink')+';stroke-width:2.5"':''}></path>`).join('');
+ if(!small&&state.pts){const rs=d3.scaleSqrt().domain([0,5600]).range([1.4,22]);s+=PTS.map(p=>{const[x,y]=pr([p[0],p[1]]);return `<circle cx="${x}" cy="${y}" r="${rs(p[2])}" fill="${css('--ink')}" fill-opacity=".35" stroke="${css('--panel')}" stroke-width=".6" pointer-events="none"/>`}).join('')}
+ if(!small&&state.clc)s+=clcSvg(path,['o','r1','b0','b1'],css('--ink'));
+ if(!small||el.id==='grid')s+=sbar(pr,H);
+ svg.innerHTML=s;
+ if(!small){
+  document.getElementById('leg').innerHTML=C.leg.map(([c,t,n])=>`<span><i style="background:${c}"></i>${esc(t)} <span style="opacity:.7">(${n})</span></span>`).join('')+(m.unit&&m.kind!=='div'?`<span>${esc(m.unit)}</span>`:'')+(state.clc?Object.values(CLCSTY()).map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join(''):'');
+  document.getElementById('mapnote').textContent=m.key==='BAI'||m.key==='fires'?'Milna je prikazana sa zabilježenom vrijednošću, ali je izostavljena iz granica razreda i svih statistika.':m.key==='nb_resid'?'Crvene općine imale su više požara nego što model broja požara očekuje prema njihovu zemljišnom pokrovu, nadmorskoj visini i stanovništvu; plave su imale manje.':m.kind==='cons'?'Žarišta i hladne točke određeni zasebno za 2011. i 2013.: tamne boje javljaju se u obje sezone, svijetle samo u jednoj.':'';
+  svg.querySelectorAll('path.m').forEach(p=>{const i=+p.dataset.i;
+   p.addEventListener('mousemove',e=>{tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.textContent=D[i].name+': '+fmtv(m,D[i][m.key]);if(state.pin==null)info(i)});
+   p.addEventListener('mouseleave',()=>{tip.style.display='none'});
+   p.addEventListener('click',()=>{state.pin=state.pin===i?null:i;info(i);drawAll()});});}}
+function info(i){const r=D[i],m=META[state.v];
+ const rows=[['Županija',CN[r.county]||r.county],['Površina',f(r.area,1)+' km²'],['Stanovništvo 2021.',f(r.pop21,0)],['Požari',f(r.fires,0)],['Opožarena površina',f(r.burned_ha,0)+' ha'],['Gustoća požara',f(r.FD,2)],['IOP',f(r.BAI,0)],['Travnjaci',f(r.lc_grass,1)+' %'],['Makija i šikara',f(r.lc_maquis,1)+' %'],['Promjena broja stanovnika 1961.–2011.',f(r.pop_chg_pct,1)+' %'],['Žarište ili hladna točka',LL[r.lisa_FD]]];
+ if(!['FD','BAI','fires','lisa_FD','lc_grass','lc_maquis','pop_chg_pct'].includes(m.key))rows.splice(5,0,[m.label,fmtv(m,r[m.key])]);
+ document.getElementById('info').innerHTML=`<h3>${esc(r.name)}</h3><table>${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`+(r.milna?'<p class="note" style="margin-top:8px">Opožarenom površinom dominira požar iz srpnja 2011., koji se proširio i na Nerežišća i Sutivan.</p>':'');}
+function tauB(x,y){const n=x.length;let s=0,tx=0,ty=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=Math.sign(x[i]-x[j]),b=Math.sign(y[i]-y[j]);if(!a)tx++;if(!b)ty++;s+=a*b}
+ const n0=n*(n-1)/2,tau=s/Math.sqrt((n0-tx)*(n0-ty));const tie=v=>{const c=d3.rollup(v,g=>g.length,d=>d);let a=0,b=0,cc=0;for(const t of c.values()){a+=t*(t-1)*(2*t+5);b+=t*(t-1);cc+=t*(t-1)*(t-2)}return[a,b,cc]};
+ const[vt,t1,t2]=tie(x),[vu,u1,u2]=tie(y);const v=(n*(n-1)*(2*n+5)-vt-vu)/18+t1*u1/(2*n*(n-1))+t2*u2/(9*n*(n-1)*(n-2));const z=Math.abs(s)/Math.sqrt(v);
+ const erf=t=>{const p=1/(1+.3275911*t);return 1-(((((1.061405429*p-1.453152027)*p)+1.421413741)*p-.284496736)*p+.254829592)*p*Math.exp(-t*t)};return[tau,1-erf(z/Math.SQRT2)];}
+const PH={FD:'više požara po km²',BAI:'više opožarene površine',fires:'više požara',nb_resid:'više požara nego što model očekuje',lc_grass:'više travnjaka',lc_maquis:'više makije i šikare',lc_conif:'više crnogorične šume',lc_decid:'više bjelogorične šume',lc_mixed:'više mješovite šume',lc_agri:'više poljoprivrednog zemljišta',el_lt200:'više zemljišta ispod 200 m',el_200_500:'više zemljišta između 200 i 500 m',el_500_1000:'više zemljišta između 500 i 1000 m',el_gt1000:'više zemljišta iznad 1000 m',pop_chg_pct:'većim rastom stanovništva od 1961.',dens11:'gušćom naseljenošću',ageing11:'starijim stanovništvom',agri61_pct:'većim poljoprivrednim stanovništvom 1961.',agri01_pct:'većim poljoprivrednim stanovništvom 2001.',actagri01_pct:'više zaposlenih u poljoprivredi 2001.',unused_pct:'više neiskorištenog zemljišta',tourist:'više turističkih noćenja',clc_b1218:'više zemljišta opožarenog 2012.–2018.',clc_b0612:'više zemljišta opožarenog 2006.–2012.',clc_over:'više zaraslog zemljišta'};
+function interp(k,ylog,t,p){const out=ylog?'opožarenu površinu':'gustoću požara';
+ if((k==='FD'&&!ylog)||(k==='BAI'&&ylog))return 'Ovo uspoređuje mjeru samu sa sobom; odaberite drugi pokazatelj da vidite kako je povezan s požarima.';
+ const x=PH[k]||'višom vrijednošću';
+ if(p>=0.10)return `Nema jasne veze: općine s ${x} imaju približno jednaku ${out} kao ostale.`;
+ if(p>=0.05)return `Postoji tek slaba naznaka da općine s ${x} imaju ${t>0?'veću':'manju'} ${out}, no veza je preslaba da bi bila pouzdana.`;
+ const a=Math.abs(t),str=a<0.2?'slaba':a<0.3?'umjerena':'razmjerno jaka';
+ const cav=a<0.2?'ima mnogo iznimaka, ali vjerojatno nije slučajna':a<0.3?'ima jasnih iznimaka, ali vjerojatno nije slučajna':'većina općina je slijedi';
+ return `Općine s ${x} uglavnom imaju ${t>0?'veću':'manju'} ${out}. Veza je ${str}: ${cav}.`;}
+function drawScatter(){const el=document.getElementById('sc'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight,m=META[state.v];if(!W)return;const tauEl=document.getElementById('tau');document.getElementById('interp').textContent='';
+ if(m.kind==='lisa'||m.kind==='cons'){svg.innerHTML=`<text x="12" y="30" fill="${css('--mute')}" font-size="14">Odaberite brojčani pokazatelj da vidite ovaj grafikon.</text>`;tauEl.textContent='';document.getElementById('hist').querySelector('svg').innerHTML='';return}
+ const ylog=state.y==='BAI';const rows=D.filter(r=>r[m.key]!=null&&!(r.milna&&(ylog||m.key==='BAI')));
+ const gx=r=>r[m.key],gy=r=>ylog?Math.log10(1+r.BAI):r.FD;const L=44,B=34,T=8,Rr=10;
+ const x=d3.scaleLinear().domain(d3.extent(rows,gx)).nice().range([L,W-Rr]),y=d3.scaleLinear().domain([0,d3.max(rows,gy)]).nice().range([H-B,T]);const pin=state.pin!=null?D[state.pin]:null;
+ svg.innerHTML=y.ticks(4).map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${ylog?f(10**t-1,0):f(t,0)}</text>`).join('')+
+  x.ticks(W<380?3:5).map(t=>`<text x="${x(t)}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${f(t,Math.abs(t)<10&&t%1?1:0)}</text>`).join('')+
+  `<text x="${W-Rr}" y="${H-4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${esc(m.label)}</text><text x="${L}" y="${T+10}" font-size="12" fill="${css('--mute')}" dx="4">${ylog?'Opožareni ha / 100 km² / god. (log. ljestvica)':'Požari / 100 km² / god.'}</text>`+
+  rows.map(r=>`<circle cx="${x(gx(r))}" cy="${y(gy(r))}" r="${pin===r?6:4}" fill="${r.county==='Šibenik-Knin'?css('--ember'):css('--slate')}" fill-opacity=".75" stroke="${pin===r?css('--ink'):'none'}" stroke-width="2"><title>${esc(r.name)}</title></circle>`).join('');
+ const[t,p]=tauB(rows.map(gx),rows.map(r=>ylog?r.BAI:r.FD));
+ tauEl.innerHTML=`Kendallov τ = ${f(t,2)}, ${pp(p)}, ${rows.length} općina. Narančasto: Šibensko-kninska; plavo: Splitsko-dalmatinska.`;
+ document.getElementById('interp').textContent=interp(m.key,ylog,t,p);
+ const he=document.getElementById('hist'),hs=he.querySelector('svg'),HW=he.clientWidth,HH=he.clientHeight;const hx=d3.scaleLinear().domain(x.domain()).range([L,HW-Rr]);
+ const bins=d3.bin().domain(hx.domain()).thresholds(hx.ticks(16))(rows.map(gx));const hy=d3.scaleLinear().domain([0,d3.max(bins,b=>b.length)]).range([HH-18,4]);
+ hs.innerHTML=bins.map(b=>`<rect x="${hx(b.x0)+1}" y="${hy(b.length)}" width="${Math.max(0,hx(b.x1)-hx(b.x0)-2)}" height="${HH-18-hy(b.length)}" fill="${css('--mute')}" fill-opacity=".5"/>`).join('')+`<text x="${L}" y="${HH-3}" font-size="12" fill="${css('--mute')}">Raspodjela općina prema ovom pokazatelju</text>`;}
+function locMap(){const el=document.getElementById('locmap'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const pr=proj(W,H,12),path=d3.geoPath(pr),rs=d3.scaleSqrt().domain([0,5600]).range([1.6,W<500?20:30]);
+ const lab=['Knin','Šibenik','Drniš','Sinj','Omiš','Makarska','Vrgorac','Hvar','Vis','Kistanje','Trogir'];
+ let s=base(path,W,H)+FC.features.map((ft,i)=>`<path d="${path(ft)}" fill="${D[i].county==='Šibenik-Knin'?css('--sk'):css('--sd')}" stroke="${css('--mute')}" stroke-opacity=".5" stroke-width=".6"/>`).join('');
+ s+=[...PTS].sort((a,b)=>b[2]-a[2]).map(p=>{const[x,y]=pr([p[0],p[1]]);return `<circle cx="${x}" cy="${y}" r="${rs(p[2])}" fill="${css('--ember')}" fill-opacity=".55" stroke="${css('--ember')}" stroke-width=".8"><title>${f(p[2],1)} ha</title></circle>`}).join('');
+ if(W>420)s+=FC.features.map((ft,i)=>{if(!lab.includes(D[i].name))return'';const[x,y]=path.centroid(ft);return `<text x="${x}" y="${y}" font-size="12" font-weight="600" text-anchor="middle" fill="${css('--ink')}" stroke="${css('--panel')}" stroke-width="3" paint-order="stroke">${esc(D[i].name)}</text>`}).join('');
+ s+=`<text x="${W*0.18}" y="${H*0.82}" font-size="14" font-style="italic" fill="${css('--mute')}">Jadransko more</text><text x="${W*0.8}" y="${H*0.14}" font-size="12" text-anchor="middle" fill="${css('--mute')}">Bosna i Hercegovina</text>`;
+ const km=pr([16.5,43.0]),km2=pr([16.5+50/(111.32*Math.cos(43*Math.PI/180)),43.0]);const bx=12,by=H-16,len=km2[0]-km[0];
+ s+=`<line x1="${bx}" x2="${bx+len}" y1="${by}" y2="${by}" stroke="${css('--ink')}" stroke-width="2"/><text x="${bx}" y="${by-6}" font-size="12" fill="${css('--ink')}">50 km</text>`;
+ const lx=W-(W<500?60:80),b0=H-14;[[5000,'5000 ha'],[500,'500'],[50,'50']].forEach(([v,t])=>{const r=rs(v);s+=`<circle cx="${lx}" cy="${b0-r}" r="${r}" fill="none" stroke="${css('--ink')}" stroke-opacity=".6"/><text x="${lx}" y="${b0-2*r-3}" font-size="11" text-anchor="middle" fill="${css('--ink')}">${t}</text>`});
+ svg.innerHTML=s;
+ document.getElementById('locleg').innerHTML=`<span><i style="background:${css('--sk')}"></i>Šibensko-kninska</span><span><i style="background:${css('--sd')}"></i>Splitsko-dalmatinska</span><span><i class="dot" style="background:${css('--ember')}"></i>Požar, veličina prema opožarenoj površini</span>`;}
+function clusterMap(){const el=document.getElementById('grid'),svg=el.querySelector('svg');document.querySelectorAll('.cb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===state.g));
+ const gt=document.getElementById('gridtext'),G=R.grid;
+ if(state.g[0]==='m'){const k=state.g==='mFD'?'lisa_FD':'lisa_cons';drawMap(el,k,true);const C=classer(META[k]);document.getElementById('gleg').innerHTML=C.leg.map(([c,t,n])=>`<span><i style="background:${c||css('--zero')}"></i>${t} (${n})</span>`).join('');
+  gt.textContent=k==='lisa_FD'?'Žarišta i hladne točke gustoće požara, obje sezone zajedno.':`Žarišta određena zasebno za svaku sezonu. ${R.lisa_cons.HH2.join(', ')} je žarište u obje; ${R.lisa_cons.HH1.length} općina (${R.lisa_cons.HH1.join(', ')}) samo u jednoj sezoni, gotovo sve 2011., jer su 2013. požari bili ravnomjernije raspoređeni među općinama.`;return}
+ const W=el.clientWidth,H=el.clientHeight;if(!W)return;const pr=proj(W,H),path=d3.geoPath(pr);
+ const dens=GRID.dens,br=[1,2,4,8],cols=d3.range(5).map(i=>d3.interpolateYlOrRd(.12+.83*i/4)),sc=d3.scaleThreshold().domain(br).range(cols);
+ const col=i=>state.g==='gD'?(dens[i]>0?sc(dens[i]):css('--zero')):state.g==='gL'?(LISA[GRID.lisa[i]]||css('--zero')):(CONS[GRID.cons[i]]||css('--zero'));
+ svg.innerHTML=base(path,W,H)+FC.features.map(ft=>`<path d="${path(ft)}" fill="${css('--zero')}" stroke="none"/>`).join('')+GRID.geoms.map((gm,i)=>`<path d="${path(gm)}" fill="${col(i)}" stroke="${css('--panel')}" stroke-width=".6"><title>požara: ${GRID.n[i]}, kopno: ${f(GRID.land[i],0)} km²</title></path>`).join('')+FC.features.map(ft=>`<path d="${path(ft)}" fill="none" stroke="${css('--ink')}" stroke-opacity=".25" stroke-width=".5"/>`).join('')+sbar(pr,H);
+ if(state.g==='gD'){const labs=['Nema','> 0 – 1','1 – 2','2 – 4','4 – 8','> 8'],cs=[css('--zero'),...cols],cnt=cs.map((c,j)=>dens.filter(v=>j==0?v===0:v>0&&sc(v)===c).length);
+  document.getElementById('gleg').innerHTML=cs.map((c,j)=>`<span><i style="background:${c}"></i>${labs[j]} (${cnt[j]})</span>`).join('')+'<span>požara / 100 km² kopna / god.</span>';
+  gt.textContent=`Mreža se sastoji od kvadrata jednake površine, pa razlike u veličini općina ne iskrivljuju prikaz. ${G.cells} ćelija ima najmanje 10 km² kopna; u ${G.with_fire} je bilo požara. Deset požara u vrlo malim obalnim ćelijama izostavljeno je.`}
+ else{const P=state.g==='gL'?LISA:CONS,N=state.g==='gL'?LL:CL,arr=state.g==='gL'?GRID.lisa:GRID.cons,cnt=d3.rollup(arr,v=>v.length,d=>d);document.getElementById('gleg').innerHTML=Object.entries(P).map(([k,c])=>`<span><i style="background:${c||css('--zero')}"></i>${N[k]} (${cnt.get(k)||0})</span>`).join('');
+  gt.textContent=state.g==='gL'?`${G.lisa['High-High']||0} ćelija žarišta uz obje sezone zajedno.`:`Žarišta određena zasebno za svaku sezonu: ${G.cons['High-High both seasons']||0} ćelija žarišta su u obje sezone, a ${G.cons['High-High one season']||0} u jednoj. Postojane ćelije nalaze se oko Šibenika, Drniša, Promine, Skradina i Kistanja.`}}
+function drawAll(){drawMap(document.getElementById('map'),state.v,false);drawScatter();document.querySelectorAll('.plate .fig').forEach(el=>drawMap(el,el.dataset.k,true))}
+function text(){const S=R.summary,Y=R.years;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+ set('iarea',f(S.area,0));set('ipop61',f(S.pop61,0));set('ipop11',f(S.pop11,0));set('ipop21',f(S.pop21,0));set('igrass',f(S.lc_pct.lc_grass,0));set('idecid',f(S.lc_pct.lc_decid,0));
+ const k=[[f(S.f11+S.f13,0),`požara većih od 0,5 ha u sezonama 2011. i 2013.`],[f(S.ha_total_exM,0)+' ha',`opožareno, uz 5604 ha u požaru kod Milne`],['72',`općine, ${f(S.area,0)} km²`],['37 %','požara u 8 općina na 20 % površine']];
+ document.getElementById('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+ document.getElementById('yrtext').textContent=`Općine s mnogo požara 2011. uglavnom su imale mnogo požara i 2013. (Kendallov τ = ${f(Y.tau_FD[0],2)}, ${pp(Y.tau_FD[1])}), a podudarnost je jača u mreži 10 × 10 km (τ = ${f(R.grid.tau_years[0],2)}). Općina s požarima u obje sezone: ${Y.both}; samo 2011.: ${Y.only11}; samo 2013.: ${Y.only13}; ni u jednoj: ${Y.none}. Model broja požara pronalazi iste čimbenike jednake jačine u svakoj sezoni, što podupire njihovo objedinjavanje.`;
+ const C=S.county;document.getElementById('tcounty').innerHTML=`<thead><tr><th>Županija</th><th class="n">Površina (km²)</th><th class="n">Požari 2011.</th><th class="n">Požari 2013.</th><th class="n">Požari / 100 km² / god.</th></tr></thead><tbody>`+Object.entries(C).reverse().map(([n,c])=>`<tr><td>${CN[n]||n}</td><td class="n">${f(c.area,0)}</td><td class="n">${c.f11}</td><td class="n">${c.f13}</td><td class="n">${f((c.f11+c.f13)/2/c.area*100,2)}</td></tr>`).join('')+'</tbody>';
+ document.getElementById('ttop').innerHTML=`<thead><tr><th>Općina</th><th class="n">Požari</th><th class="n">Požari / 100 km² / god.</th></tr></thead><tbody>`+S.top.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${f(r[2],2)}</td></tr>`).join('')+'</tbody>';
+ const L=R.landcover,mx=d3.max(L,r=>Math.max(r.share11,r.share13));
+ document.getElementById('lcshare').innerHTML=L.map(r=>`<div class="r"><span>${r.lc}</span><div><div class="tr" style="margin-bottom:3px"><span style="width:${r.share11/mx*100}%;background:var(--ember)"></span></div><div class="tr"><span style="width:${r.share13/mx*100}%;background:var(--slate)"></span></div></div><span class="v">${f(r.share11,0)} %<br>${f(r.share13,0)} %</span></div>`).join('');
+ document.getElementById('chitext').textContent=`Na travnjacima je nastalo ${f(L[1].share11,0)} % požara 2011. i ${f(L[1].share13,0)} % 2013.; sastav zemljišnog pokrova na kojem su požari nastali ne razlikuje se značajno između sezona (${pp(R.lc_chi2[2])}).`;
+ document.getElementById('t3').innerHTML=`<thead><tr><th>Zemljišni pokrov</th><th class="n">% površine</th><th class="n">Požari</th><th class="n">% požara</th><th class="n">Opožareno (ha)</th><th class="n">% opožarene površine</th><th class="n">Prosječan požar (ha)</th><th class="n">Požari / 100 km² / god.</th></tr></thead><tbody>`+
+ L.map(r=>`<tr><td>${r.lc}</td><td class="n">${f(r.pct_area,1)}</td><td class="n">${r.n}</td><td class="n">${f(r.pct_fires,1)}</td><td class="n">${f(r.ha,0)}</td><td class="n">${f(r.pct_ha,1)}</td><td class="n">${f(r.avg,1)}</td><td class="n">${f(r.per100y,1)}</td></tr>`).join('')+'</tbody>';
+ document.getElementById('t3note').textContent=`Na travnjacima nastaje ${f(L[1].pct_fires,0)} % požara, koji čine ${f(L[1].pct_ha,0)} % ukupne opožarene površine. S obzirom na površinu, najviše požara nastaje na travnjacima i u makiji (${f(L[1].per100y,1)} i ${f(L[2].per100y,1)} požara na 100 km² godišnje), a najmanje u bjelogoričnim šumama (${f(L[4].per100y,1)}). Požari koji nastaju u crnogoričnim šumama u prosjeku su najveći i zahvaćaju ${f(L[3].avg,0)} ha. To je u skladu s dugoročnim podacima za Hrvatsku, prema kojima su požari na šikari i travnjacima česti, ali zahvaćaju male površine, dok su šumski požari nekoliko puta veći (Tekić i dr. 2024). U analizu nije uključeno ${R.lc_other} požara koji su izbili na izgrađenim površinama.`;}
+function tk(){const K=R.kendall;let g='';
+ const hold=a=>a[2]<.05?['yes','Da']:a[1]<.05?['lik','Vjerojatno']:a[1]<.10?['may','Možda']:['no','Ne'];
+ const c=(a,h)=>{const[cl,t]=hold(a);return `<td class="n">${f(a[0],2)}</td>`+(h?`<td class="${cl}">${t}</td>`:'')};
+ const s=a=>`<td class="n">${f(a[0],2)}${a[1]<.05?' ·':''}</td>`;
+ document.getElementById('tk').innerHTML=`<thead><tr><th>Čimbenik</th><th class="n">Veza s gustoćom požara</th><th>Pouzdano?</th><th class="n">Veza s opožarenom površinom</th><th>Pouzdano?</th></tr></thead><tbody>`+
+ K.map(r=>{let h='';if(r.grp!==g){g=r.grp;h=`<tr class="grp"><td colspan="5">${g}</td></tr>`}return h+`<tr><td>${esc(r.label)}</td>${c(r.FD,1)}${c(r.BAI,1)}</tr>`}).join('')+'</tbody>';
+ g='';document.getElementById('tkseason').innerHTML=`<thead><tr><th>Čimbenik</th><th class="n">2011.</th><th class="n">2013.</th></tr></thead><tbody>`+
+ K.map(r=>{let h='';if(r.grp!==g){g=r.grp;h=`<tr class="grp"><td colspan="3">${g}</td></tr>`}return h+`<tr><td>${esc(r.label)}</td>${s(r.FD11)}${s(r.FD13)}</tr>`}).join('')+'</tbody>';
+
+ document.querySelector('#corr .note').innerHTML='Da: veza je značajna i uz strožu korekciju za istodobno testiranje 21 čimbenika. Vjerojatno: veza je značajna uz uobičajeni prag (p &lt; 0,05, tj. uz najmanje 95 % pouzdanosti), ali ne i uz strožu korekciju. Možda: slabija veza (p između 0,05 i 0,10), vrijedna spomena, ali nedovoljna kao čvrst dokaz. Ne: nema pouzdane veze. Opožarena površina ne uključuje Milnu. Porast broja stanovnika sam po sebi nije povezan s požarima; veza se pojavljuje tek u regresijskom modelu niže, kad se uzmu u obzir zemljišni pokrov i reljef. Veze za svaku sezonu zasebno prikazane su u provjeri objedinjavanja sezona.';}
+function moran(){const G=R.grid,M=R.moran,rows=[['Gustoća požara, obje sezone','FD'],['Gustoća požara, 2011.','FD11'],['Gustoća požara, 2013.','FD13'],['Opožarena površina, obje sezone','BAI']];
+ const sig=p=>p<0.05?'Da':'Ne';
+ document.getElementById('tmoran').innerHTML=`<thead><tr><th>Grupiraju li se požari?</th><th class="n">Moranov I</th><th>Grupirani?</th></tr></thead><tbody>`+rows.map(([l,k])=>{const a=M[k+'|queen'];return `<tr><td>${l}</td><td class="n">${f(a[0],2)}</td><td>${sig(a[2])} (${pp(a[2])})</td></tr>`}).join('')+
+ `<tr><td>Gustoća požara, mreža 10 × 10 km</td><td class="n">${f(R.grid.moran[0],2)}</td><td>${sig(R.grid.moran[2])} (${pp(R.grid.moran[2])})</td></tr></tbody>`;
+ const Ls=R.lisa;document.getElementById('lisatext').textContent=`Požari su koncentrirani u jednom žarištu koje obuhvaća osam općina u šibenskom zaleđu, od obale kod Šibenika i Primoštena do Skradina, Promine i Kistanja u unutrašnjosti. Središnji dio tog područja žarište je u objema sezonama. Područja s malim brojem požara nalaze se na Makarskoj rivijeri i u unutrašnjosti, uz dolinu Cetine. Ipak, malen broj požara ne znači i nizak rizik. Na padinama Makarske rivijere obraslima borovom šumom i pojedinačni požar može zahvatiti veliko područje, poput požara kod Podgore 2011. godine, koji je zahvatio ${f((D.find(r=>r.name==='Podgora')||{}).ha11,0)} ha.`;
+ const P=R.cluster_profile;document.getElementById('tprof').innerHTML=`<thead><tr><th>Uobičajena vrijednost (medijan)</th><th class="n">Žarište</th><th class="n">Ostale 64</th><th>Jasna razlika?</th></tr></thead><tbody>`+P.rows.map(r=>`<tr><td>${tr(r[0])}</td><td class="n">${f(r[1],1)}</td><td class="n">${f(r[2],1)}</td><td>${r[3]<0.05?'Da':'Ne'}</td></tr>`).join('')+'</tbody>';
+ const ip=R.inland_pop;
+ document.getElementById('proftext').textContent=`Žarište pokriva ${f(P.area_share,0)} % površine, ali na njemu nastaje ${f(P.fire_share,0)} % požara. Izdvaja se velikim udjelom travnjaka i niskim krškim zaravnima, krajolikom u kojem su se oko Šibenika tijekom posljednja dva stoljeća pašnjaci postupno pretvarali u šikaru i borove šume (Tekić i dr. 2024). Demografska kretanja nisu ujednačena: broj stanovnika u unutrašnjem dijelu (Ervenik, Kistanje, Promina, Skradin) pao je s ${f(ip[0],0)} (1961. god.) na ${f(ip[2],0)} (2021. god.), dok je obalni dio (Šibenik, Primošten, Marina, Seget) ostao stabilan. I nakon što se uzmu u obzir ti čimbenici, Šibensko-kninska županija ima oko dvostruko veću učestalost požara od Splitsko-dalmatinske, što upućuje na uzroke koje podaci ne mjere, a koje su spomenuli sugovornici (Jajtić i dr. 2019): zemljište napušteno nakon rata 1991.–1995., minska polja, neriješeni imovinski odnosi i namjerno izazivanje požara.`;}
+function resid(){const T=R.resid_top,B=R.resid_bottom,RS=R.resid_sig;
+ document.getElementById('residtext').innerHTML=`<p style="margin:0 0 8px">Za svaku općinu model izračunava <b>očekivani</b> broj požara iz njezina zemljišnog pokrova, nadmorske visine, stanovništva i veličine. Usporedba sa stvarnim brojem upućuje na prostore u kojima djeluju i drugi čimbenici. Razlika se naziva <b>rezidual</b>: blizu 0 znači da se općina ponaša kako njezina obilježja predviđaju; pozitivan rezidual znači da je imala više požara od očekivanog, a negativan manje.</p><p style="margin:0 0 8px">${esc(T[0][0])}: ${T[0][1]} požara, a očekivano oko ${f(T[0][2],0)}; ${esc(T[2][0])}: ${T[2][1]} naspram očekivanih ${f(T[2][2],0)}. ${esc(B[0][0])}: ${B[0][1]} naspram očekivanih ${f(B[0][2],0)}; ${esc(B[1][0])}: ${B[1][1]} naspram ${f(B[1][2],0)}. Reziduali su prikazani u interaktivnoj karti („Više ili manje požara od očekivanog”).</p><p style="margin:0 0 8px">Uz samo dvije sezone broj požara u jednoj općini dosta varira slučajno, pa većina tih razlika nije statistički značajna. Samo su ${esc(RS.vod[0])} jasno iznad očekivanja, a ${esc(RS.omi[0])} je na granici; većina općina blizu je onoga što model predviđa. Kartu reziduala stoga treba tumačiti kao opći obrazac, a ne kao ocjenu pojedinih općina. ${esc(RS.vod[0])}, s oko tri puta, i ${esc(RS.omi[0])}, s oko dva puta više požara od očekivanog, najjači su kandidati za lokalne uzroke koje podaci ne obuhvaćaju, poput paljenja u turističkoj sezoni, širenja izgrađenih područja u vegetaciju ili namjernog izazivanja požara; više sezona podataka pokazalo bi traje li višak. Vodice graniče sa šibenskim žarištem, a u njih ulazi i jedna ćelija žarišta u mreži, pa je njihov višak dio istog skupa koji izmjereni čimbenici ne objašnjavaju u potpunosti (vidi učinak županije niže). Omiš je daleko od svih žarišta i čini se zasebnim, lokalnim slučajem.</p><p style="margin:0">Da model obuhvaća sve važne čimbenike, općine s više i manje požara od očekivanog bile bi nasumično raspoređene po području istraživanja. One su, međutim, grupirane jedna uz drugu u Šibensko-kninskoj županiji. Kad se u model doda županija, taj obrazac nestaje. To znači da u Šibensko-kninskoj županiji postoji nešto što povećava broj požara, a zemljišni pokrov, reljef i stanovništvo to ne objašnjavaju.</p>`;}
+function irr(){irrDraw('irr','pool');irrDraw('irr2','year')}
+function irrDraw(id,mode){const el=document.getElementById(id),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const lab={el_200_500_z:'Nadmorska visina 200–500 m',lc_grass_z:'Travnjaci',lc_maquis_z:'Makija i šikara',lc_mixed_z:'Mješovita šuma',pop_chg_pct_z:'Rast stanovništva od 1961.',agri01_pct_z:'Poljopr. stanovništvo 2001.',ageing11_z:'Indeks starenja 2011.',y13:'Sezona 2013. (prema 2011.)',sk:'Šibensko-kninska županija'};
+ const mods=mode==='pool'?[[R.nb_panel,'Obje sezone',css('--ember')],[R.nb_panel_county,'Obje sezone, uz županiju',css('--slate')]]:[[R.nb_year['2011'],'2011.',css('--ember')],[R.nb_year['2013'],'2013.',css('--olive')]];
+ const nar=W<460;if(nar)Object.assign(lab,{el_200_500_z:'200–500 m',lc_maquis_z:'Makija',pop_chg_pct_z:'Rast stan.',agri01_pct_z:'Poljopr. st. 2001.',ageing11_z:'Starenje 2011.',y13:'Sezona 2013.',sk:'Šib.-kninska'});
+ const keys=Object.keys(lab).filter(k=>mods.some(([m])=>m.irr[k])&&!(mode==='year'&&k==='y13')),L=nar?104:190,Rr=14,T=10,B=44,rowH=(H-T-B)/keys.length;
+ const x=d3.scaleLog().domain([0.6,3.5]).range([L,W-Rr]);
+ let s=[0.7,1,1.5,2,3].map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H-B}" stroke="${t===1?css('--ink'):css('--line')}"/><text x="${x(t)}" y="${H-B+16}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${t===1?(nar?'1':'1 (bez promjene)'):'×'+f(t,t%1?1:0)}</text>`).join('');
+ keys.forEach((k,i)=>{const yc=T+rowH*(i+.5);s+=`<text x="${L-8}" y="${yc+4}" font-size="${W<460?12:13}" text-anchor="end" fill="${css('--ink')}">${lab[k]}</text>`;
+  mods.forEach(([m,,c],j)=>{const v=m.irr[k];if(!v)return;const yy=yc+(j-.5)*Math.min(10,rowH/3);const lo=Math.max(v[1],.6),hi=Math.min(v[2],3.5);
+   s+=`<line x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="2"/><circle cx="${x(v[0])}" cy="${yy}" r="${v[3]<.05?5:3.5}" fill="${v[3]<.05?c:css('--panel')}" stroke="${c}" stroke-width="2"><title>${esc(lab[k])}: ×${f(v[0],2)} (${f(v[1],2)}–${f(v[2],2)}), ${pp(v[3])}</title></circle>`})});
+ s+=`<text x="${W-Rr}" y="${H-4}" font-size="12" text-anchor="end" fill="${css('--mute')}">Promjena učestalosti požara (log. ljestvica)</text>`;svg.innerHTML=s;
+ document.getElementById(id+'leg').innerHTML=mods.map(([m,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+'<span>Puna točka: jasan učinak (p &lt; 0,05)</span>';
+ const P=R.nb_panel,PC=R.nb_panel_county,Y=R.nb_year;
+ document.getElementById(id==='irr'?'nbnote':'nbnote2').textContent=mode==='pool'?`Porast udjela travnjaka za jednu standardnu devijaciju povezan je s ${f((P.irr.lc_grass_z[0]-1)*100,0)} % više požara, porast udjela makije s ${f((P.irr.lc_maquis_z[0]-1)*100,0)} % više, a porast broja stanovnika od 1961. godine s ${f((P.irr.pop_chg_pct_z[0]-1)*100,0)} % više požara; taj je posljednji učinak slab i vidi se tek kad se uspoređuju općine sličnog zemljišnog pokrova i reljefa. Poljoprivredno stanovništvo i starenje nemaju jasan učinak. Dodavanje županije poboljšava model (AIC pada s ${f(P.aic,0)} na ${f(PC.aic,0)}): Šibensko-kninska županija ima oko ${f(PC.irr.sk[0],1)} puta veću učestalost požara od Splitsko-dalmatinske kad se uzmu u obzir ostali čimbenici.`
+  :`Kad se model procijeni za svaku sezonu posebno, travnjaci i makija povećavaju učestalost požara u obje (travnjaci ×${f(Y['2011'].irr.lc_grass_z[0],2)} 2011. i ×${f(Y['2013'].irr.lc_grass_z[0],2)} 2013.; makija ×${f(Y['2011'].irr.lc_maquis_z[0],2)} i ×${f(Y['2013'].irr.lc_maquis_z[0],2)}). Rast stanovništva nije jasan učinak ni u jednoj sezoni zasebno; vidi se tek kad se obje sezone objedine. Nijedan se učinak ne razlikuje značajno između sezona.`;}
+function size(){const el=document.getElementById('size'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const s=R.size.sizes,L=40,B=34,T=26,Rr=10;
+ const edges=[0.5,1,2,5,10,20,50,100,200,500,1000,6000];const x=d3.scaleLog().domain([0.5,6000]).range([L,W-Rr]);const bins=edges.slice(0,-1).map((a,i)=>[a,edges[i+1],s.filter(v=>v>=a&&v<edges[i+1]).length]);
+ const y=d3.scaleLinear().domain([0,d3.max(bins,b=>b[2])]).nice().range([H-B,T]);
+ svg.innerHTML=y.ticks(4).map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${L-6}" y="${y(t)+4}" font-size="12" text-anchor="end" fill="${css('--mute')}">${t}</text>`).join('')+
+ bins.map(([a,b,n])=>`<rect x="${x(a)+1}" y="${y(n)}" width="${x(b)-x(a)-2}" height="${H-B-y(n)}" fill="${css('--ember')}"><title>${f(a,a%1?1:0)}–${b} ha: ${n} požara</title></rect>`).join('')+
+ edges.slice(0,-1).filter((e,i)=>W>420||i%2==0).map(e=>`<text x="${x(e)}" y="${H-B+16}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${e>=1000?e/1000+'k':f(e,e%1?1:0)}</text>`).join('')+`<text x="${W-Rr}" y="${H-4}" font-size="12" text-anchor="end" fill="${css('--mute')}">Veličina požara, ha</text><text x="${L-6}" y="12" font-size="12" fill="${css('--mute')}">Broj požara</text>`;
+ const F=R.size;document.getElementById('sizenote').textContent=`Od ukupno ${F.n} požara, gotovo polovica (${f(F.lt5,0)} %) zahvatila je manje od 5 ha. Samo ${F.gt100} požar zahvatio je više od 100 ha. Izuzev požara kod Milne (krajnji desni stupac), najveći požar zahvatio je ${f(F.max_exM,0)} ha, dok na deset najvećih požara otpada ${f(F.top10_share,0)} % ukupne opožarene površine.`;}
+function week(){const el=document.getElementById('week'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const w=R.weekly,w11=R.weekly11,W11=R.weather11,L=40,Rr=10,T=14,B=40,gap=10,bgap=26,ph=(H-T-B-2*gap-bgap)/4;
+ const x=d3.scaleBand().domain(d3.range(1,53)).range([L,W-Rr]).padding(.15),cx=k=>x(k)+x.bandwidth()/2;
+ const mx=Math.max(d3.max(w.fires),d3.max(w11));const tops=[T,T+ph+gap,T+2*ph+gap+bgap,T+3*ph+2*gap+bgap];
+ const yF=t=>d3.scaleLinear().domain([0,mx]).range([t+ph,t]);const yT=t=>d3.scaleLinear().domain([0,34]).range([t+ph,t]);const pmax=Math.max(d3.max(w.pSplit),d3.max(W11.p));const yP=d3.scaleLinear().domain([0,pmax]).range([0,ph*0.9]);
+ const grid=(y,ticks,fmt)=>ticks.map(t=>`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${L-6}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="${css('--mute')}">${fmt(t)}</text>`).join('');
+ const fires=(arr,t,lab)=>{const y=yF(t);return grid(y,[0,20,40],v=>v)+arr.map((v,i)=>`<rect x="${x(i+1)}" y="${y(v)}" width="${x.bandwidth()}" height="${y(0)-y(v)}" fill="${css('--ember')}"><title>${lab}, ${i+1}. tjedan: ${v} požara</title></rect>`).join('')+`<text x="${L+4}" y="${t+12}" font-size="12" font-weight="600" fill="${css('--ink')}">Požari ${lab}.</text>`};
+ const wx=(temp,rain,t,lab)=>{const y=yT(t);return grid(y,[10,30],v=>v+'°')+rain.map((v,i)=>`<rect x="${x(i+1)}" y="${t}" width="${x.bandwidth()}" height="${yP(v||0)}" fill="${css('--slate')}" fill-opacity=".35"><title>${lab}, ${i+1}. tjedan: ${f(v,1)} mm</title></rect>`).join('')+`<path d="${temp.map((v,i)=>`${i?'L':'M'}${cx(i+1)},${y(v)}`).join('')}" fill="none" stroke="${css('--ink')}" stroke-width="1.6"/><text x="${W-Rr}" y="${t+ph-4}" font-size="12" text-anchor="end" font-weight="600" fill="${css('--ink')}">Vremenske prilike ${lab}.</text>`};
+ svg.innerHTML=fires(w11,tops[0],'2011')+wx(W11.t,W11.p,tops[1],'2011')+fires(w.fires,tops[2],'2013')+wx(w.tSplit,w.pSplit,tops[3],'2013')+
+  `<line x1="${L}" x2="${W-Rr}" y1="${tops[2]-bgap/2}" y2="${tops[2]-bgap/2}" stroke="${css('--ink')}" stroke-opacity=".3"/>`+
+  [1,10,20,30,40,52].map(k=>`<text x="${cx(k)}" y="${H-B+16}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${k}</text>`).join('')+`<text x="${W-Rr}" y="${H-4}" font-size="12" text-anchor="end" fill="${css('--mute')}">Tjedan u godini</text>`;
+ const t=R.weekly_tau,sp=R.spring11;
+ document.getElementById('weeknote').textContent=`U obje su sezone topliji i suši tjedni imali više požara, iako okvir lijevo pokazuje da je presudna suša, a ne vrućina (veza s temperaturom: τ = ${f(W11.tau_t[0],2)} 2011. i ${f(t.tSplit[0],2)} 2013.; s padalinama: ${f(W11.tau_p[0],2)} i ${f(t.pSplit[0],2)}). Godina 2013. imala je jedan oštar vrhunac u kolovozu. Godina 2011. imala je dugo suho ljeto te neuobičajeno aktivan kraj zime i proljeće: ${sp[0]} požara (${f(sp[0]/sp[2]*100,0)} %) nastalo je od veljače do travnja, u razdoblju spaljivanja biljnih ostataka koje su opisali vatrogasci i poljoprivrednici (Jajtić i dr. 2019). To je proljeće bilo neuobičajeno suho: od veljače do travnja u Splitu je palo oko 69 mm kiše, otprilike trećina višegodišnjeg prosjeka od oko 190 mm. Godina 2011. bila je i ukupno mnogo suša, s 579 mm padalina naspram 975 mm u 2013. Tjedni brojevi za 2013. potječu iz evidencije požara i uključuju i neke požare manje od 0,5 ha (ukupno 285). Podaci o vremenu potječu s postaje u Splitu, pa lokalne razlike u vjetru i suši između obale i zaleđa nisu izmjerene.`;}
+function summary(){const S=R.summary,L=R.landcover,P=R.nb_panel,PC=R.nb_panel_county,G=R.grid,CP=R.cluster_profile;
+ const items=[
+  ['Dominiraju manji požari',`Većina od ${f(S.f11+S.f13,0)} zabilježenih požara zahvatila je manje površine, dok je nekoliko velikih požara, osobito onaj kod Milne na Braču, činilo najveći dio opožarene površine. Najviše požara izbija u srpnju i kolovozu, uz drugi porast krajem zime i u proljeće, povezan sa spaljivanjem biljnih ostataka tijekom poljoprivrednih radova. Na pojavu požara više utječe sušnost prethodnog mjeseca nego visoke temperature.`],
+  ['Većina požara nastaje na travnjacima',`Iako travnjaci zauzimaju ${f(L[1].pct_area,0)} % površine, na njima nastaje ${f(L[1].pct_fires,0)} % požara i otpada ${f(L[1].pct_ha,0)} % ukupne opožarene površine. Tekić i dr. (2024) velik dio tih travnjaka opisuju kao bivše pašnjake koji postupno zarastaju u šikaru. S obzirom na površinu, u makiji i šikari požari su jednako česti kao na travnjacima, ali su uglavnom maleni. U crnogoričnim šumama požari su rjeđi, ali zahvaćaju najveće površine, dok ih je najmanje u bjelogoričnim šumama.`],
+  ['Požari se grupiraju u šibenskom zaleđu',`Osam općina oko Šibenika i Knina bilježi ${f(CP.fire_share,0)} % svih požara na samo ${f(CP.area_share,0)} % istraživanog područja. To je područje karakterizirano travnjacima na niskim krškim zaravnima. Nasuprot tome, područja s malo požara, poput Makarske rivijere, ipak mogu biti zahvaćena velikim požarima u crnogoričnim šumama.`],
+  ['Zemljišni pokrov i reljef objašnjavaju dio obrasca','Veći udio travnjaka i površina na visini od 200 do 500 m povezan je s većim brojem požara, dok ih je na visinama iznad 500 m manje. Makija je također povezana s većim brojem požara, ali to dolazi do izražaja tek pri usporedbi sličnih općina jer je makija najzastupljenija na niskoj obali i otocima. Promatrani čimbenici objašnjavaju oko trećine razlika u broju požara među općinama.'],
+  ['Utjecaj stanovništva drukčiji je od očekivanog','Udio poljoprivrednog stanovništva i starenje stanovništva nisu povezani s brojem požara, kao ni sam rast broja stanovnika. No kad se uspoređuju slične općine, one u kojima je broj stanovnika rastao od 1961. godine imaju nešto više požara, što su utvrdili i Pavlek i dr. (2016). To bi moglo biti povezano sa stvaranjem dodirnog područja naselja i vegetacije (engl. wildland–urban interface, WUI), no utvrđeni je učinak slab.'],
+  ['Čimbenici izvan modela povećavaju učestalost požara u Šibensko-kninskoj županiji','Čak i kad se uzmu u obzir svi analizirani čimbenici, učestalost požara u Šibensko-kninskoj županiji i dalje je oko dvostruko veća nego u Splitsko-dalmatinskoj županiji. U Vodicama je broj požara čak tri puta veći od očekivanog s obzirom na njihova obilježja. Intervjui s vatrogascima i poljoprivrednicima (Jajtić i dr. 2019) upućuju na moguća objašnjenja: napuštanje zemljišta tijekom i nakon rata, minska polja, imovinski sporovi i namjerno izazivanje požara.'],
+  ...(R.clc?[['Požari se vraćaju u iste općine','Satelitski podaci o zemljišnom pokrovu (CORINE) pokazuju da je u žarištu iz 2011. i 2013. bilo oko polovice ukupnog zemljišta opožarenog od 2012. do 2018., na petini površine: požarima ugroženi prostori zadržavaju to obilježje. Napuštanjem zemljišta travnjaci zarastaju u šikaru i šumu, a požari dio tih površina vraćaju u travnjake, pa zaleđe ostaje ugroženo požarima.']]:[]),
+  ['Sljedeći koraci istraživanja','Dulji nizovi podataka o požarima, s točnim datumima njihova izbijanja, pokazali bi kako se broj požara mijenjao usporedno s promjenama broja stanovnika te u kojem dijelu godine požari najčešće nastaju na pojedinim područjima. Podaci CORINE-a od 1990. godine omogućili bi praćenje zarastanja i promjena nakon požara tijekom gotovo tri desetljeća. Kartirane granice opožarenih površina, podaci o uzrocima požara i namjernom podmetanju, mjerenja lokalnih meteoroloških postaja te dodatna kvalitativna istraživanja pomogli bi objasniti čimbenike koje postojeći model ne obuhvaća.']];
+ document.getElementById('sumlist').innerHTML=items.map(([h,t])=>`<li><b>${esc(h)}</b>${esc(t)}</li>`).join('');}
+function retMap(){const el=document.getElementById('retmap'),svg=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H||!R.clc)return;
+ const pr=proj(W,H,8),path=d3.geoPath(pr),ki=D.findIndex(r=>r.name==='Kistanje');
+ let s=base(path,W,H)+FC.features.map((ft,i)=>`<path d="${path(ft)}" fill="${D[i].lisa_FD==='High-High'?css('--hot'):css('--zero')}" stroke="${css('--panel')}" stroke-width=".8"/>`).join('');
+ s+=clcSvg(path,['b0','b1']);
+ if(ki>=0){s+=`<path d="${path(FC.features[ki])}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;const[c0,c1]=path.centroid(FC.features[ki]);s+=`<text x="${c0-34}" y="${c1-26}" text-anchor="end" font-size="14" font-weight="600" fill="${css('--ink')}" paint-order="stroke" stroke="${css('--panel')}" stroke-width="3">Kistanje</text>`;}
+ s+=sbar(pr,H);svg.innerHTML=s;const S=CLCSTY();
+ document.getElementById('retleg').innerHTML=[[css('--hot'),'Žarište gustoće požara, 2011. i 2013.'],S.b0,S.b1].map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('');}
+function retText(){if(!R.clc)return;const C=R.clc,T=C.tests,H=C.hot,K=C.kist,N=C.near,TT=C.tot;
+ const tau=o=>'τ = '+f(o.tau,2)+', '+pp(o.p);
+ document.getElementById('rettext1').textContent=`Podaci o požarima obuhvaćaju samo dvije sezone. Kako bi se provjerilo ponavljaju li se požari na istim prostorima, atlas koristi CORINE, europsku bazu podataka o zemljišnom pokrovu izrađenu na temelju satelitskih snimaka, koja bilježi površine opožarene između dvaju snimanja. Obrazac je jasan: žarište iz 2011. i 2013. pokriva petinu površine, ali unutar njega leži oko polovice zemljišta opožarenog od 2012. do 2018. U tih šest godina opožareni udio površine žarišta bio je oko četiri puta veći nego na ostatku područja (2,7 % naspram 0,6 %).`;
+ const rows=[['Opožarena površina 2011. i 2013. (IOP)',T.BAI_b1218],['Gustoća požara 2011. i 2013.',T.FD_b1218],['Travnjaci',T.grass_b1218],['Makija i šikara',T.maquis_b1218],['Crnogorična šuma',T.conif_b1218]];
+ document.getElementById('tret').innerHTML=`<thead><tr><th>Općine s više…</th><th class="n">τ</th><th class="n">p</th><th>Opožareno zemljište 2012.–2018.</th></tr></thead><tbody>${rows.map(([l,o])=>`<tr><td>${esc(l)}</td><td class="n">${f(o.tau,2)}</td><td class="n">${fp(o.p)}</td><td class="${o.p<0.05?'yes':'no'}">${o.p<0.05?(o.tau>0?'Više':'Manje'):'Nema jasne veze'}</td></tr>`).join('')}</tbody>`;
+ document.getElementById('retnote').textContent=`Kendallov τ za ${T.FD_b1218.n} ${T.FD_b1218.n%10>=2&&T.FD_b1218.n%10<=4&&(T.FD_b1218.n%100<12||T.FD_b1218.n%100>14)?'općine':'općina'}; Milna je izostavljena iz retka opožarene površine. Razlika između općina žarišta i ostalih počiva na nekoliko velikih požarišta i sama po sebi nije značajna (Mann–Whitney ${pp(H.mw_p)}).`;
+ const mx=d3.max(C.from1218,d=>d[1]);
+ document.getElementById('retfrom').innerHTML=C.from1218.map(([l,v])=>`<div class="r"><span>${esc(tr(l))}</span><div class="tr"><span style="width:${v/mx*100}%;background:var(--ember)"></span></div><span class="v">${f(v,0)}</span></div>`).join('');
+ document.getElementById('rettext2').textContent=`Opožarene površine prema CORINE povezane su s istim zemljišnim pokrovom kao i evidentirani požari u ovom istraživanju. Ima ih više ondje gdje je veći udio travnjaka. Manje je zemljišta izgorjelo gdje prevladava makija, ali uglavnom zato što makija raste na niskoj obali i otocima, gdje općenito gori manje zemljišta; požari makije česti su, ali maleni, a makija se brzo obnavlja. Većinom je to prije bila sukcesija šume, šikara koja se širi po napuštenim poljima i pašnjacima. Podaci CORINE pokazuju i kako krajolik zarasta: polja, travnjaci i šikara postupno se pretvaraju u gušću šikaru ili šumu. Zarastanje je najizraženije ondje gdje se broj stanovnika najviše smanjio od 1961. godine. Međutim, ono nije povezano s područjima na kojima su izbili požari 2011. i 2013. godine. Za to postoje dva moguća objašnjenja: gorivi materijal nakuplja se tijekom više desetljeća, što je dulje od razdoblja koja obuhvaćaju ovi podaci, a manje ljudi u zaleđu koje se prazni znači i manje izazvanih požara.`;
+ const fr=K.from.map(([l,v])=>`${tr(l).toLowerCase()} (${f(v,0)} ha)`);
+ {const kr=D.find(r=>r.name==='Kistanje');document.getElementById('kistbox').innerHTML=`<h3>Kistanje: žarište u malom</h3><p style="margin:0">Kistanje ima sve karakteristike žarišta: ${f(kr.lc_grass,0)} % površine su travnjaci, nalazi se gotovo u potpunosti (${f(kr.el_200_500,0)} %) na krškoj zaravni između 200 i 500 m, a broj stanovnika smanjio se od 1961. do 2011. godine za ${f(-kr.pop_chg_pct,0)} %. U našem dvogodišnjem razdoblju istraživanja imalo je ${['','najveću','drugu najveću','treću najveću','četvrtu najveću','petu najveću'][K.fd_rank]||K.fd_rank+'. najveću'} gustoću požara od svih općina. Kao i većina požara na području istraživanja, požari su bili maleni: gotovo polovica zahvatila je manje od 5 ha, a nijedan više od 100 ha.</p><div class="wdtm" style="margin:10px 0 0"><b>Što to znači?</b> Za žarište nisu nužni veliki požari: mnogo malih požara u obje sezone upućuje na prostor čija obilježja pogoduju nastanku požara.</div>`;}
+ const FL=C.flow;if(FL){const mx=Math.max(FL.g2s,FL.s2f,FL.s2g,FL.f2s),th=v=>(3+11*Math.sqrt(v/mx)).toFixed(1);
+  const ar=(v,cls,lab,right)=>`<div class="${cls}">${right?'':''}<svg aria-hidden="true"><defs><marker id="m${cls}${v}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${(+th(v)*1.8+8).toFixed(1)}" markerHeight="${(+th(v)*1.8+8).toFixed(1)}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><line x1="${right?'0':'100%'}" x2="${right?'88%':'12%'}" y1="11" y2="11" stroke="currentColor" stroke-width="${th(v)}" marker-end="url(#m${cls}${v})"/></svg>${esc(lab)} <b>${f(v,0)} ha</b></div>`;
+  const st=(h,s)=>`<div class="stage">${esc(h)}<small>${esc(s)}</small></div>`;
+  document.getElementById('flow').innerHTML=st('Travnjaci','prirodni travnjaci i pašnjaci')+`<div class="arw">${ar(FL.g2s,'ov','Zarastanje',1)}${ar(FL.s2g,'fi','Nakon požara',0)}</div>`+st('Šikara','sukcesija šume, makija, oskudna vegetacija')+`<div class="arw">${ar(FL.s2f,'ov','Zarastanje',1)}${ar(FL.f2s,'fi','Nakon požara',0)}</div>`+st('Šuma','bjelogorična, crnogorična i mješovita');
+  const rm=FL.reset_mun.map(r=>r[0]),rl=rm.length>1?rm.slice(0,-1).join(', ')+' i '+rm.at(-1):rm[0];
+  document.getElementById('flowtext').innerHTML=`<span style="display:block;margin-bottom:8px">Napuštanje poljoprivrednih površina i požari mijenjaju krajolik u suprotnim smjerovima. Od 2006. do 2018. godine ${f(FL.g2s,0)} ha travnjaka i pašnjaka pretvorilo se u šikaru, a ${f(FL.s2f,0)} ha šikare u šumu. S druge strane, požari su dio zaraslih površina ponovno otvorili: na površinama opožarenima između 2006. i 2012. godine do 2018. se ${f(FL.s2g,0)} ha šikare ponovno pretvorilo u travnjak, a ${f(FL.f2s,0)} ha šume u šikaru.</span><span style="display:block">Oba se procesa velikim dijelom odvijaju u šibenskom zaleđu. Na osam općina koje čine požarno žarište otpada ${f(FL.over_hot_pct,0)} % ukupne površine zahvaćene zarastanjem, iako zauzimaju samo ${f(H.area_hot_pct,0)} % istraživanog područja. Ta dva procesa zajedno mogu pridonositi izmjeni travnjaka i šikare u požarnom žarištu. To je posebno važno jer upravo na travnjacima nastaje polovica svih požara.</span>`;
+  document.getElementById('flownote').textContent=`Strelice nisu potpuna bilanca. Strelice požara broje samo požarišta od 5 ha i veća koja su još bila vidljiva pri jednom CORINE snimanju i obnovila se do idućeg (${f(FL.regrown,0)} od ${f(FL.burnt0612,0)} ha opožarenih do 2012.). Manji požari travnjaka i šikare, ili oni koji ozelene između snimanja, ne bilježe se, pa je povratak prema travnjacima zbog požara podcijenjen, a odnos zarastanja i požara ne može se očitati sa strelica. Oba su toka mjerena u šestogodišnjim koracima i na različitim površinama: pokazuju dva procesa jedan uz drugi, a ne isto zemljište koje prolazi kroz ciklus. Debljina strelice pokazuje hektare.`;
+  {const n=FL.reg_in_reset_n,nw=['nijedan','jedan','dva','tri','četiri','pet'][n]??n;document.getElementById('flowsupport').innerHTML=`<b style="display:block;margin-bottom:6px">Što pokazuju podaci?</b><span style="display:block;margin-bottom:8px">Podaci CORINE o zemljišnom pokrovu pokazuju da se dio šikare nakon požara ponovno pretvorio u travnjak. Takve su promjene zabilježene na području općina Šibenik i Primošten, koje su obje požarna žarišta u našem istraživanju.</span><span style="display:block;margin-bottom:8px">Podaci popisa stanovništva i karta staništa pokazuju da je zarastanje izraženije u područjima u kojima se broj stanovnika više smanjio od 1961. godine (τ = ${f(FL.tau_pop_over.tau,2)}, ${pp(FL.tau_pop_over.p)}) te u područjima s većim udjelom travnjaka (τ = ${f(FL.tau_grass_over.tau,2)}, ${pp(FL.tau_grass_over.p)}).</span><span style="display:block">Ipak, dostupni podaci ne mogu potvrditi da se požari i zarastanje redovito izmjenjuju na istim površinama. Karta staništa prikazuje stanje u jednom trenutku, a CORINE promjene zemljišnog pokrova, ali ne prati te promjene na istim površinama kroz vrijeme.</span>`;}}
+ const nz=D.find(r=>r.name==='Nerežišća');
+ document.getElementById('misses').innerHTML=`<p style="margin:0"><b>Ograničenja podataka CORINE.</b> CORINE nije evidencija požara. Evidencija požara u našem istraživanju bilježi ${f(N.ha_points,0)} ha opožarenih samo 2011. i 2013. godine, dok CORINE-ov sloj za cijelo razdoblje 2006.–2012. prikazuje samo ${f(N.ha_clc_0612,0)} ha opožarenog zemljišta na području istraživanja. Od ${N.n50} požara većih od 50 ha samo ${N.n50_1km} leži unutar 1 km od CORINE poligona opožarenog zemljišta ili zemljišta u obnovi iz bilo kojeg razdoblja. Čak se i požar kod Milne pojavljuje samo djelomično, kao ${f(nz?nz.clc_b0612_ha:0,0)} ha opožarenog zemljišta u Nerežišćima.</p><p style="margin:0">Travnjaci i šikara koji izgore ozelene u jednoj ili dvije sezone, a CORINE bilježi promjene samo između godina snimanja i samo iznad 5 ha. Njegovo opožareno zemljište zato pokazuje gdje je požar ostavio trajan trag na drvenastoj vegetaciji, a ne koliko je izgorjelo. Zato se ovdje koristi za provjeru gdje se požar vraća, a ne za njegovo mjerenje.</p>`;}
+const REFS={'Pavlek i dr. 2016':1,'Jajtić i dr. 2019':2,'Tekić i dr. 2024':3,'EC JRC 2012':4,'EEA 2020':5,'NASA/METI 2009':6};
+const fnsup=ks=>`<sup class="fn">${ks.map(k=>`<a href="#ref-${k}" aria-label="Izvor ${k}">${k}</a>`).join(',')}</sup>`;
+function cites(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!n.parentElement.closest('script,style,svg,.refs,sup')&&/(i dr\. \(?\d{4}|i suradnika \(\d{4}\)|EC JRC \d{4}|EEA \d{4}|NASA\/METI \d{4})/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(const n of ns){const o=esc(n.nodeValue);let s=o;
+  s=s.replace(/ ?\(([^()]+)\)/g,(m,g)=>{const ps=g.split(';').map(x=>x.trim());return ps.every(x=>REFS[x])?fnsup(ps.map(x=>REFS[x])):m});
+  s=s.replace(/([A-ZČĆŠŽ][^\s()]*) i suradnika \((\d{4})\)/g,(m,a,y)=>{const k=REFS[a+' i dr. '+y];return k?a+' i suradnika'+fnsup([k]):m});
+  s=s.replace(/([A-ZČĆŠŽ][^\s()]* i dr\.) \((\d{4})\)/g,(m,a,y)=>{const k=REFS[a+' '+y];return k?a+fnsup([k]):m});
+  s=s.replace(/([A-ZČĆŠŽ][^\s()]* i dr\.) (\d{4})/g,(m,a,y)=>{const k=REFS[a+' '+y];return k?a+fnsup([k]):m});
+  if(s!==o){const sp=document.createElement('span');sp.innerHTML=s;n.replaceWith(...sp.childNodes)}}}
+function init(){
+ const sel=document.getElementById('var');const grps=[...new Set(VARS.map(v=>v[0]))];sel.innerHTML=grps.map(g=>`<optgroup label="${esc(g)}">${VARS.filter(v=>v[0]===g).map(v=>`<option value="${v[1]}">${esc(v[2])}</option>`).join('')}</optgroup>`).join('');
+ sel.addEventListener('change',()=>{state.v=sel.value;drawAll()});
+ document.getElementById('pts').addEventListener('change',e=>{state.pts=e.target.checked;drawAll()});
+ document.getElementById('clcl').addEventListener('change',e=>{state.clc=e.target.checked;drawAll()});
+ const yb=k=>{state.y=k;document.getElementById('yFD').setAttribute('aria-pressed',k==='FD');document.getElementById('yBAI').setAttribute('aria-pressed',k==='BAI');drawScatter()};
+ document.getElementById('yFD').addEventListener('click',()=>yb('FD'));document.getElementById('yBAI').addEventListener('click',()=>yb('BAI'));
+ document.querySelectorAll('.cb').forEach(b=>b.addEventListener('click',()=>{state.g=b.dataset.g;clusterMap()}));
+ document.getElementById('plategrid').innerHTML=PLATES.map(([k,h,p])=>`<button class="plate" data-k="${k}"><div class="fig" data-k="${k}"><svg aria-hidden="true"></svg></div><h3>${esc(h)}</h3><p>${esc(p)}</p></button>`).join('');
+ document.querySelectorAll('button.plate').forEach(b=>b.addEventListener('click',()=>{state.v=b.dataset.k;sel.value=state.v;drawAll();document.getElementById('explore').scrollIntoView({behavior:'smooth'})}));
+ text();tk();moran();resid();summary();retText();
+ {const WL=R.weather_lag;
+  document.getElementById('wxbox').innerHTML=`<p style="margin:0 0 10px"><b style="display:block;margin-bottom:4px">Utjecaj vremenskih prilika</b>Vremenske prilike nisu uključene u model za usporedbu općina jer su tijekom jedne požarne sezone gotovo jednake na cijelom području istraživanja. One objašnjavaju <i>kad</i> požari nastaju, a najvažnija je sušnost tijekom prethodnog mjeseca. Temperatura i količina padalina tijekom tjedna u kojem su požari izbili objašnjavaju oko ${Math.round(WL.now*100)} % razlika u broju požara između tjedana. Kad se uključe i padaline iz prethodna četiri tjedna, taj udio raste na oko ${Math.round(WL.lag*100)} % u objema promatranim sezonama.</p>
+<div style="font-size:14px;margin-bottom:6px">Razlike među tjednima objašnjene vremenskim prilikama</div>
+<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px;margin-bottom:12px">
+<span>Samo taj tjedan</span><div style="height:12px;background:var(--zero);position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:${WL.now*100}%;background:var(--olive);opacity:.5"></span></div><b>${Math.round(WL.now*100)} %</b>
+<span>Uz prethodna 4 tjedna</span><div style="height:12px;background:var(--zero);position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:${WL.lag*100}%;background:var(--olive)"></span></div><b>${Math.round(WL.lag*100)} %</b></div>
+<div class="wdtm" style="margin:0 0 10px"><b>Što to znači?</b> Nakon mjeseca s manje kiše nego što je uobičajeno slijedi oko ${Math.round((WL.irr_prev4[0]-1)*100)} % više požara. Kiša koja je pala prije više od otprilike pet tjedana više ne utječe na broj požara. Temperatura ne pridonosi objašnjenju broja požara kad se uzme u obzir količina kiše. Drugim riječima, vrući tjedni činili su se važnima samo zato što su istodobno bili i suhi ljetni tjedni. To objašnjava i velik broj požara 2011. godine, tijekom svježeg, ali neuobičajeno suhog proljeća. Moguće je da su tome pridonijeli i poljoprivrednici koji tijekom suhih dana spaljuju poljoprivredne ostatke i vegetaciju.</div>
+`;}
+ {const P=R.nb_panel,PC=R.nb_panel_county,a=Math.round(P.pseudo_r2*100),b=Math.round(PC.pseudo_r2*100)-a,c=100-a-b;
+  const segs=[[a,css('--ember'),'Zemljišni pokrov, reljef i stanovništvo'],[b,css('--slate'),'Šibensko-kninska županija'],[c,css('--zero'),'Izvan podataka']];
+  const arc=d3.arc().innerRadius(72).outerRadius(112).cornerRadius(2),pie=d3.pie().sort(null).value(d=>d[0]).padAngle(0.012);
+  const ring=pie(segs).map(d=>`<path d="${arc(d)}" fill="${d.data[1]}" stroke="${css('--line')}" stroke-width=".6"/>`).join('');
+  document.getElementById('r2text').innerHTML=`<div><p style="margin:0 0 10px"><b>Koliko model objašnjava?</b> Model objašnjava ${a+b} % razlika u broju požara među općinama. Ostatak potječe od uzroka koje podaci ne mjere.</p><p style="margin:0 0 10px">Intervjui upućuju na nekoliko njih (Jajtić i dr. 2019): namjerno izazivanje požara, za koje vatrogasci smatraju da je mnogo češće nego što evidencije pokazuju; spaljivanje poljoprivrednih ostataka koje izmakne kontroli; napuštene i zarasle čestice uz održavano zemljište te strm, nepristupačan teren s malo protupožarnih putova i hidranata, minska polja i neriješeni imovinski odnosi, koji usporavaju gašenje.</p><p style="margin:0">Dugoročna perspektiva upućuje na još neke moguće uzroke (Tekić i dr. 2024): nakupljanje goriva uslijed zarastanja pašnjaka u šikaru i crnogoričnu šumu, starenje poljoprivrednog stanovništva koje gubi znanje o sigurnom paljenju te širenje kuća u vegetaciju uz obalu.</p></div>
+  <figure style="margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-125 -125 250 250" style="width:100%;max-width:280px;height:auto" role="img" aria-label="Prstenasti grafikon: objašnjeno ${a+b} % razlika, ${c} % izvan podataka">${ring}<text text-anchor="middle" y="-2" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="44" fill="${css('--ink')}">${a+b} %</text><text text-anchor="middle" y="24" font-size="14" fill="${css('--mute')}">objašnjeno</text></svg>
+  <figcaption class="legend" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:14px;margin-top:12px">${segs.map(([v,c2,l])=>`<span><i style="background:${c2}"></i><b style="color:var(--ink)">${v} %</b> ${l}</span>`).join('')}</figcaption></figure>`;}
+ const redraw=()=>{locMap();drawAll();clusterMap();irr();size();week();retMap();cites(document.body)};
+ const ro=new ResizeObserver(redraw);['locmap','map','sc','hist','grid','irr','irr2','size','week','retmap'].forEach(id=>ro.observe(document.getElementById(id)));
+ const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});cites(document.body);}
+fetch(DATA_URL).then(r=>r.json()).then(j=>{R=j.R;D=j.rows;PTS=j.pts;GRID=j.grid;BRK=j.breaks;BG=j.bg;CLC=j.clc||[];R.kendall.forEach(k=>{k.label=tr(k.label);k.grp=tr(k.grp)});(R.kendall_size||[]).forEach(k=>{k.label=tr(k.label)});R.landcover.forEach(r=>{r.lc=tr(r.lc)});FC={type:'FeatureCollection',features:j.geoms.map(g=>({type:'Feature',geometry:g}))};init()}).catch(e=>{console.error(e);document.getElementById('info').textContent='Podaci atlasa nisu se mogli učitati.'});
+}
+</script>
+</body>
+</html>
